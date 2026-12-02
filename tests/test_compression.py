@@ -8,6 +8,16 @@ from app.Frex_3_1 import FrexService
 
 
 class CompressionSmokeTest(unittest.TestCase):
+    def test_capability_report_includes_cpu_and_hardware_status(self):
+        service = FrexService()
+        caps = service.compression_capabilities()
+        self.assertIn("cpu", caps)
+        self.assertIn("gpu", caps)
+        self.assertIsInstance(caps.get("gpu_available"), bool)
+        self.assertGreaterEqual(int(caps.get("cpu_threads") or 0), 1)
+        self.assertGreaterEqual(int(caps.get("recommended_threads") or 0), 1)
+        self.assertLessEqual(int(caps.get("recommended_threads") or 99), 4)
+
     def test_cpu_h264_target_percentage(self):
         service = FrexService()
         self.assertTrue(service.ffmpeg, "FFmpeg must be available for this test")
