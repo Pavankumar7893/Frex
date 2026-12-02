@@ -1,6 +1,7 @@
 name: Frex source checks
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, release/v3.4.0]
   pull_request:
