@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frex 3.3.0 - local downloader, frame studio, and video compressor.
+"""Frex 3.4.0 - downloader, frame studio, video compressor, and thumbnail extractor.
 
 Run with Python 3.10+. The UI is served only on 127.0.0.1; no cloud service is used.
 Install/update downloader: py -m pip install -U yt-dlp
@@ -1531,12 +1531,18 @@ class FrexService:
             return None
 
     def compression_capabilities(self) -> dict:
-        """Report encoders actually present in the selected FFmpeg build."""
+        """Report FFmpeg encoders that can actually initialize on this computer."""
         with self.lock:
             if self.compression_caps_cache and time.time() - self.compression_caps_checked_at < 300:
                 return dict(self.compression_caps_cache)
+        cpu_threads = max(1, int(os.cpu_count() or 2))
+        recommended_threads = max(1, min(4, cpu_threads - 1 if cpu_threads > 2 else 1))
         if not self.ffmpeg:
-            return {"ffmpeg": False, "encoders": [], "gpu": [], "message": "FFmpeg is not available."}
+            return {
+                "ffmpeg": False, "encoders": [], "cpu": {"h264": False, "h265": False},
+                "gpu": [], "gpu_available": False, "cpu_threads": cpu_threads,
+                "recommended_threads": recommended_threads, "message": "FFmpeg is not available."
+            }
         try:
             result = subprocess.run(
                 [self.ffmpeg, "-hide_banner", "-encoders"],
@@ -1545,21 +1551,27 @@ class FrexService:
             )
             text_out = (result.stdout or "") + "\n" + (result.stderr or "")
         except Exception as exc:
-            return {"ffmpeg": True, "encoders": [], "gpu": [], "message": str(exc)[:300]}
-        encoders = set(re.findall(r"\b(libx264|libx265|h264_nvenc|hevc_nvenc|av1_nvenc|h264_amf|hevc_amf|av1_amf|h264_qsv|hevc_qsv|av1_qsv)\b", text_out))
-        # Encoder listing alone is not proof a GPU driver/device can initialize.
-        # Probe each hardware backend with a one-frame synthetic encode.
+            return {
+                "ffmpeg": True, "encoders": [], "cpu": {"h264": False, "h265": False},
+                "gpu": [], "gpu_available": False, "cpu_threads": cpu_threads,
+                "recommended_threads": recommended_threads, "message": str(exc)[:300]
+            }
+        encoders = set(re.findall(
+            r"\b(libx264|libx265|h264_nvenc|hevc_nvenc|av1_nvenc|h264_amf|hevc_amf|av1_amf|h264_qsv|hevc_qsv|av1_qsv)\b",
+            text_out
+        ))
+        # An encoder being listed is not sufficient: probe the actual device/driver.
         gpu = []
         probes = [
-            ("h264_nvenc", "H.264 GPU · NVIDIA"),
-            ("hevc_nvenc", "H.265 GPU · NVIDIA"),
-            ("av1_nvenc", "AV1 GPU · NVIDIA"),
-            ("h264_amf", "H.264 GPU · AMD"),
-            ("hevc_amf", "H.265 GPU · AMD"),
-            ("av1_amf", "AV1 GPU · AMD"),
-            ("h264_qsv", "H.264 GPU · Intel"),
-            ("hevc_qsv", "H.265 GPU · Intel"),
-            ("av1_qsv", "AV1 GPU · Intel"),
+            ("h264_nvenc", "H.264 · NVIDIA NVENC"),
+            ("hevc_nvenc", "H.265 · NVIDIA NVENC"),
+            ("av1_nvenc", "AV1 · NVIDIA NVENC"),
+            ("h264_amf", "H.264 · AMD AMF"),
+            ("hevc_amf", "H.265 · AMD AMF"),
+            ("av1_amf", "AV1 · AMD AMF"),
+            ("h264_qsv", "H.264 · Intel Quick Sync"),
+            ("hevc_qsv", "H.265 · Intel Quick Sync"),
+            ("av1_qsv", "AV1 · Intel Quick Sync"),
         ]
         for encoder, label in probes:
             if encoder not in encoders:
@@ -1569,7 +1581,7 @@ class FrexService:
                     [self.ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "lavfi",
                      "-i", "color=c=black:s=64x64:d=0.04", "-frames:v", "1",
                      "-an", "-c:v", encoder, "-f", "null", "-"],
-                    capture_output=True, text=True, timeout=3,
+                    capture_output=True, text=True, timeout=5,
                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
                 )
                 if test.returncode == 0:
@@ -1581,7 +1593,11 @@ class FrexService:
             "encoders": sorted(encoders),
             "cpu": {"h264": "libx264" in encoders, "h265": "libx265" in encoders},
             "gpu": gpu,
-            "message": "Encoder availability is checked against this PC's FFmpeg build and hardware."
+            "gpu_available": bool(gpu),
+            "cpu_threads": cpu_threads,
+            "recommended_threads": recommended_threads,
+            "device_tier": "hardware-encode" if gpu else ("multi-core-cpu" if cpu_threads >= 4 else "low-power-cpu"),
+            "message": "GPU encoders appear only after a real test encode. Target-size mode uses two-pass CPU encoding."
         }
         with self.lock:
             self.compression_caps_cache = dict(result_data)
@@ -1708,6 +1724,9 @@ class FrexService:
         encoder, codec_label = codec_map[codec]
         if encoder not in available:
             raise RuntimeError(f"{codec_label} encoder is not available in the installed FFmpeg build.")
+        codec_is_gpu = not codec.endswith("_cpu")
+        if bool(options.get("use_gpu")) != codec_is_gpu:
+            raise ValueError("The selected codec does not match the GPU acceleration toggle. Refresh encoder choices and try again.")
         method = str(options.get("method") or "quality")
         if method not in ("percentage", "megabytes", "quality", "resolution", "max_bitrate"):
             raise ValueError("Choose a valid compression method.")
@@ -1765,7 +1784,7 @@ class FrexService:
             "output_path": str(output.resolve()), "input_size": meta["size_bytes"],
             "duration": meta["duration"], "codec": codec, "codec_label": codec_label,
             "method": method, "target_bytes": target_bytes, "started_at": time.time(),
-            "cancel_requested": False, "output_size": 0, "threads": threads
+            "cancel_requested": False, "output_size": 0, "threads": threads, "use_gpu": codec_is_gpu
         }
         with self.lock:
             if self.compression_job and self.compression_job.get("status") in ("queued", "running"):
@@ -1778,7 +1797,7 @@ class FrexService:
                 raise RuntimeError("Finish the current downloader or frame-extraction task before compressing.")
             self.compression_job = job
             self.compression_process = None
-        self.log(f"Compression queued · {source.name} · {codec_label} · {method}")
+        self.log(f"Compression queued · {source.name} · {codec_label} · {method} · {'GPU' if codec_is_gpu else 'CPU'}")
         self.compression_thread = threading.Thread(
             target=self._run_compression, args=(dict(job), encoder, preset, crf, audio_kbps,
                 threads, method, bitrate, max_bitrate, scale_filter, compatibility), daemon=True
