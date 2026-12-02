@@ -95,7 +95,7 @@ These dependencies are installed on the user's machine by the installer or via `
 
 ## Project status
 
-The `release/v3.4.0` branch contains source updates for hardware-aware video compression, the Google Colab notebook handoff, and the desktop YouTube Thumbnail Extractor. The matching Windows installer ZIP has not yet been rebuilt and tested against this source revision; the v3.4.0 release will therefore be labelled as a source release unless a refreshed installer is generated and verified separately. The Android Studio project and Android release are not included in this repository version.
+The 3.4.0 source includes hardware-aware video compression, the Google Colab notebook handoff, and the desktop YouTube Thumbnail Extractor. The matching Windows installer ZIP has not yet been rebuilt and tested against this source revision; the v3.4.0 release will therefore be labelled as a source release unless a refreshed installer is generated and verified separately. The Android Studio project and Android release are not included in this repository version.
 
 ## License
 
