@@ -2,8 +2,8 @@
 
 **Frex** is a Windows desktop video downloader and frame-extraction studio. It combines a local Python service with a dark WebView2 interface.
 
-> Documentation version: **3.3.0**  
-> **Repository code status:** the checked-in application files and installer asset are still from an earlier build; the 3.3.0 app source has not yet been uploaded.  
+> Documentation version: **3.4.0**  
+> Source release: **v3.4.0** (the matching Windows installer is not yet rebuilt).  
 > Platform: **Windows 10/11**  
 > Processing: **local on your PC**
 
@@ -15,8 +15,12 @@
 - Opt-in advanced account/cookie controls. They remain disabled unless explicitly enabled in the UI.
 - Frame Extractor with custom sampling rate (0.1–30 FPS), paginated previews, per-frame selection, select/deselect/invert, selected-frame export, and full-range extraction.
 - PNG and high-quality JPG frame exports packaged as ZIP files.
-- **Video Size Studio:** local FFmpeg-based MP4 compression with H.264/H.265 CPU encoding, verified GPU encoders when available, target-size percentage/MB (two-pass CPU encoding), CRF quality, resolution, and maximum-bitrate modes.
-- Compression progress, cancellation, output-size comparison, and compatibility settings for older devices. CPU thread controls default to a conservative setting for modest laptops; GPU options are shown only when FFmpeg can initialize the encoder.
+- **Video Size Studio:** local FFmpeg-based MP4 compression with H.264/H.265 CPU and verified H.264/H.265/AV1 hardware encoders when the installed FFmpeg build and GPU driver support them.
+- CPU/GPU encoder toggle with live hardware probing; suggested CPU thread count is based on detected logical cores.
+- Five compression modes: target size by percentage, target size in MB, quality (CRF/CQ), output resolution, and maximum bitrate. Percentage/MB modes use two-pass CPU encoding for more predictable size; byte-exact output sizing is not guaranteed.
+- Compression progress, cancellation, output-size comparison, and older-device compatibility (H.264, 8-bit 4:2:0, AAC-LC, MP4 fast-start).
+- **Google Colab GPU handoff:** open the notebook in the user's own Colab session, upload a local video copy, choose an available encoder, and download the result. Frex does not receive or store that file.
+- **Desktop YouTube Thumbnail Extractor:** preview available max-resolution, standard and high-quality thumbnail images and download each size directly from YouTube.
 - Batch Frame Studio: sequential extraction for up to 25 video URLs, with shared FPS/time-range/format settings and cancellation.
 - YouTube Thumbnail Downloader with three previewable variants: max resolution (`maxresdefault`), standard (`sddefault`), and high quality (`hqdefault`); download each available image directly.
 - Structured batch ZIP: numbered per-video folders, full-resolution frames, per-video `metadata.json`, plus batch `manifest.json` and `manifest.csv`; aggregate cap of 50,000 frames per batch.
@@ -33,6 +37,15 @@ The public web interface is hosted by GitHub Pages. It now has:
 The Render API is **experimental and is not deployed yet**. To deploy it, sign in to Render, connect the GitHub repository, create a Blueprint from this repository's `render.yaml`, and keep the web service on the **Free** plan. The API is designed for temporary public-media downloads; it does not support account cookies, DRM, private videos, permanent hosting, or persistent user files.
 
 Render Free is suitable for a hobby/demo backend, not reliable production. Free web services have limited CPU/RAM, sleep after 15 minutes without traffic, and use an ephemeral filesystem. Render may restart them at any time, so in-progress jobs and temporary output can be lost. The Hobby workspace currently includes 5 GB monthly outbound bandwidth; exceeding it can suspend free services if no payment method is attached, or incur overage charges if a payment method is attached. Check Render's current usage and pricing before using large downloads.
+
+## Google Colab GPU handoff
+
+Open the notebook from Video Size Studio or directly at:
+[Frex GPU Compressor on Google Colab](https://colab.research.google.com/github/Pavankumar7893/Frex/blob/main/colab/Frex_GPU_Compressor.ipynb).
+
+The notebook runs in the user's own Google Colab session. The user uploads a copy of the source video to that runtime and downloads the compressed result from Colab; Frex does not receive or store the video. The notebook checks `nvidia-smi` and FFmpeg's NVENC encoder availability before offering NVIDIA GPU encoding, and offers CPU encoders when a supported GPU encoder is unavailable.
+
+**Free Colab GPU access is not guaranteed.** Google dynamically restricts free-tier GPU availability, does not publish fixed usage limits, and may end idle or long-running sessions. The official FAQ currently says free runtimes can run for at most 12 hours depending on availability and usage patterns; actual sessions may be shorter. See the [official Colab FAQ](https://research.google.com/colaboratory/faq.html). The notebook uses Colab's notebook interface; it does not expose a Colab worker as a Frex web service.
 
 ## Install (no terminal required)
 
@@ -82,7 +95,7 @@ These dependencies are installed on the user's machine by the installer or via `
 
 ## Project status
 
-The `main` branch now contains the Frex 3.3.0 application source, including the local Video Size Studio compressor and source-validation workflow. The prebuilt Windows installer ZIP has not yet been regenerated for this source revision; to use these changes now, replace both files in `app/` with the latest versions from the repository and launch `Frex_3_1.py`. The Android Studio project and Android release are not included in this repository version.
+The 3.4.0 source includes hardware-aware video compression, the Google Colab notebook handoff, and the desktop YouTube Thumbnail Extractor. The matching Windows installer ZIP has not yet been rebuilt and tested against this source revision; the v3.4.0 release will therefore be labelled as a source release unless a refreshed installer is generated and verified separately. The Android Studio project and Android release are not included in this repository version.
 
 ## License
 

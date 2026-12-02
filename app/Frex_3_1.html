@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050507">
-<title>Frex 3.3.0 — Save What Moves You</title>
+<title>Frex 3.4.0 — Save What Moves You</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 :root{--bg:#050507;--panel:#111113;--panel2:#17181d;--line:rgba(255,255,255,.09);--text:#f6f7f3;--muted:#94979f;--lime:#e2ff6e;--purple:#9d00ff;--cyan:#00fff0;--pink:#ff3e9e;--shadow:0 24px 70px rgba(0,0,0,.48);--mx:0px;--my:0px}
@@ -64,6 +64,31 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
 .compress-download{display:none;margin-top:12px}.compress-download.show{display:inline-flex}
 @media(max-width:900px){.compress-layout{grid-template-columns:1fr}.compress-side{position:static}.compress-two-col{grid-template-columns:1fr}}
 @media(max-width:600px){.workspace-nav{grid-template-columns:repeat(3,1fr)}.workspace-tab{font-size:8px;padding:10px 5px}.compress-file-row{flex-wrap:wrap}.compress-file-info{min-width:calc(100% - 60px)}.compress-file-row .btn{width:100%}.compress-advanced-grid{grid-template-columns:1fr}.compress-check{grid-column:auto}.compress-inline{align-items:flex-start;flex-direction:column}.compress-inline .frame-input{max-width:none}.compress-actions .btn{flex:1}}
+.workspace-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.workspace-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.thumbnail-workspace{display:none}
+.thumbnail-workspace.active{display:block}
+.thumbnail-intro{max-width:780px;color:#a9abb2;font-size:12px;line-height:1.7;margin:0 0 18px}
+.thumbnail-url-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.thumbnail-url-row .url-entry-wrap{flex:1;min-width:260px}
+.thumbnail-status{font:10px 'JetBrains Mono',monospace;color:#9ba1aa;margin:13px 2px}
+.thumbnail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.thumbnail-card{min-width:0;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:rgba(0,0,0,.2)}
+.thumbnail-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#08090d}
+.thumbnail-card-body{padding:13px}
+.thumbnail-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
+.thumbnail-card-meta{font:9px 'JetBrains Mono',monospace;color:#9299a3;margin:7px 0 12px;min-height:14px}
+.thumbnail-state{font:8px 'JetBrains Mono',monospace;color:var(--cyan);white-space:nowrap}
+.thumbnail-state.unavailable{color:#ff8c98}
+.thumbnail-card .btn{width:100%}
+.thumbnail-card .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.thumbnail-footnote{font:9px/1.7 'JetBrains Mono',monospace;color:#777f8a;margin-top:18px}
+.compress-colab-card{margin-top:15px;padding:14px;border:1px solid rgba(0,255,240,.2);border-radius:13px;background:linear-gradient(140deg,rgba(0,255,240,.07),rgba(157,0,255,.07))}
+.compress-colab-card strong{display:block;font:700 13px Syne,sans-serif;margin-top:8px}
+.compress-colab-card p{font-size:10px;line-height:1.6;color:#aab0b9;margin:8px 0 12px}
+.compress-colab-card small{display:block;color:#7f8994;font-size:9px;line-height:1.5;margin-top:10px}
+@media(max-width:850px){.thumbnail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.thumbnail-grid{grid-template-columns:1fr}.thumbnail-url-row .url-entry-wrap{min-width:0;width:100%}.thumbnail-url-row>.btn{width:100%}}
 </style>
 </head>
 <body>
@@ -84,6 +109,7 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
     <button class="workspace-tab active" id="downloadTab" type="button">VIDEO DOWNLOADER</button>
     <button class="workspace-tab" id="framesTab" type="button">FRAME EXTRACTOR</button>
     <button class="workspace-tab" id="compressTab" type="button">VIDEO COMPRESSOR</button>
+    <button class="workspace-tab" id="thumbnailTab" type="button">THUMBNAIL EXTRACTOR</button>
   </nav>
 
   <main class="section-grid" id="downloadWorkspace">
@@ -263,6 +289,7 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
             <div class="compress-advanced-grid">
               <div class="frame-field"><label for="compressThreads">CPU THREADS · LOWER = LESS CPU LOAD</label><select class="frame-select" id="compressThreads"><option value="1">1 · Quietest</option><option value="2">2 · Light</option><option value="3" selected>3 · Balanced (recommended)</option><option value="4">4 · Faster</option></select></div>
               <div class="frame-field"><label for="compressAudio">AUDIO BITRATE</label><select class="frame-select" id="compressAudio"><option value="96">96 kbps · Smaller</option><option value="128" selected>128 kbps · Balanced</option><option value="160">160 kbps · Higher</option><option value="192">192 kbps · High</option></select></div>
+              <label class="compress-check" id="compressGpuToggleWrap"><input type="checkbox" id="compressGpuAcceleration" disabled><span><strong>Use GPU acceleration</strong><small id="compressGpuNote">Frex enables this only when FFmpeg can initialize a hardware encoder on this PC. Availability depends on the GPU driver and FFmpeg build.</small></span></label>
               <label class="compress-check"><input type="checkbox" id="compressCompatibility"><span><strong>Make video compatible with older devices?</strong><small>H.264, 8-bit 4:2:0 video, AAC-LC audio and fast-start MP4. This may reduce compression efficiency.</small></span></label>
             </div>
           </details>
@@ -280,7 +307,7 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
           <div class="compress-actions">
             <button class="btn btn-lime" id="compressStart" disabled>COMPRESS VIDEO ↗</button>
             <button class="btn btn-dark" id="compressCancel" disabled>CANCEL ENCODING</button>
-            <span class="muted mono" style="font-size:9px">LOCAL CPU ENCODING · KEEP FREX OPEN</span>
+            <span class="muted mono" style="font-size:9px">LOCAL CPU/GPU ENCODING · KEEP FREX OPEN</span>
           </div>
           <div class="compress-progress" id="compressProgress">
             <div class="progress-head"><span id="compressProgressText">Preparing encoder…</span><span id="compressProgressPercent">0%</span></div>
@@ -299,12 +326,35 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
           <div class="compress-stat"><span>DURATION</span><strong id="compressSourceDuration">—</strong></div>
           <div class="compress-stat"><span>RESOLUTION</span><strong id="compressSourceResolution">—</strong></div>
           <div class="compress-divider"></div>
-          <div class="compress-tip"><strong>THE HONEST TRADE-OFF</strong><p>H.265 can create smaller files at similar visual quality, but CPU encoding is considerably slower. On your kind of laptop, H.264 with 3 threads is the sensible default. Avoid AV1 CPU encoding here.</p></div>
+          <div class="compress-tip"><strong>THE HONEST TRADE-OFF</strong><p>H.265 often produces smaller files than H.264 at similar visual quality, but savings vary with footage, encoder and settings. AV1 can compress further, but hardware support varies. Target percentage/MB uses two-pass CPU encoding for more predictable size; GPU size targeting is not byte-exact.</p></div>
+          <div class="compress-colab-card" id="compressColabCard">
+            <div class="field-label">LOW-POWER DEVICE?</div>
+            <strong>Borrow a cloud GPU with Google Colab</strong>
+            <p>Open Frex's notebook in your own Colab session, upload a copy of your video, choose an available encoder, then download the result. Your file is not sent to Frex.</p>
+            <a class="btn btn-lime" id="openColabGpu" href="https://colab.research.google.com/github/Pavankumar7893/Frex/blob/main/colab/Frex_GPU_Compressor.ipynb" target="_blank" rel="noopener noreferrer">OPEN FREX IN COLAB ↗</a>
+            <small>Free GPU access is not guaranteed. Google may assign no GPU, limit usage or end an inactive runtime.</small>
+          </div>
         </aside>
       </div>
     </section>
   </main>
-  <footer class="footer"><span>FREX 3.3.0 · DOWNLOADER + FRAME STUDIO + VIDEO SIZE STUDIO</span><span>DESIGNED TO FEEL GOOD. BUILT TO DO THE WORK.</span><span id="toolStatus">Yt-dlp: checking</span></footer>
+  <main class="thumbnail-workspace" id="thumbnailWorkspace">
+    <section class="card">
+      <div class="card-head">
+        <div class="head-left"><span class="step cyan">04</span><div><div class="card-title">YOUTUBE THUMBNAIL EXTRACTOR</div><div class="card-kicker">PASTE A VIDEO LINK · PREVIEW · DOWNLOAD</div></div></div>
+        <span class="card-tag">DIRECT IMAGE SOURCE</span>
+      </div>
+      <p class="thumbnail-intro">Extract available thumbnail images from a YouTube video. Frex checks each resolution and shows the actual image dimensions before you download it.</p>
+      <div class="thumbnail-url-row">
+        <div class="url-entry-wrap"><span class="url-arrow">↳</span><input id="thumbnailUrl" class="url-entry" type="url" autocomplete="off" spellcheck="false" placeholder="Paste a YouTube video, Shorts, live or embed link…"><button class="btn btn-dark" id="thumbnailPaste">PASTE</button></div>
+        <button class="btn btn-lime" id="thumbnailExtract">EXTRACT THUMBNAILS ↗</button>
+      </div>
+      <div class="thumbnail-status" id="thumbnailStatus" role="status">Supports YouTube watch, youtu.be, Shorts, live and embed URLs.</div>
+      <div class="thumbnail-grid" id="thumbnailGrid"></div>
+      <div class="thumbnail-footnote">Images are requested directly from YouTube's image host. Some videos do not have every resolution. No video is downloaded for this operation.</div>
+    </section>
+  </main>
+  <footer class="footer"><span>FREX 3.4.0 · DOWNLOADER + FRAME STUDIO + VIDEO SIZE STUDIO + THUMBNAILS</span><span>DESIGNED TO FEEL GOOD. BUILT TO DO THE WORK.</span><span id="toolStatus">Yt-dlp: checking</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-backdrop" id="authModal"><div class="modal"><h3>Use account access?</h3><p>Frex will ask yt-dlp to read the selected local browser session or cookies file. These are sensitive account credentials. Continue only for content your account is already authorized to access. Frex will not bypass DRM, paywalls, or access restrictions.</p><div class="modal-actions"><button class="btn btn-dark" id="authNo">GO BACK</button><button class="btn btn-lime" id="authYes">I UNDERSTAND</button></div></div></div>
@@ -348,19 +398,94 @@ async function pollState(){try{const data=await api('/api/state');const wasRunni
 function setQueueStatusUI(){const running=state.running;$('cancelBtn').disabled=!running;document.querySelectorAll('.queue-tools button').forEach(b=>b.disabled=running)}
 
 function compressionBytes(n){const v=Number(n)||0;if(v>=1073741824)return (v/1073741824).toFixed(2)+' GB';if(v>=1048576)return (v/1048576).toFixed(1)+' MB';return (v/1024).toFixed(0)+' KB'}
-function compressionSetReady(){const codec=$('compressCodec').value;const available=codec.endsWith('_cpu')?!!state.compressionCaps?.cpu?.[codec.startsWith('h264')?'h264':'h265']:!!state.compressionCaps?.gpu?.some(x=>x.id===codec);const ok=!!state.compressionInput&&!!state.compressionOutput&&available&&!['queued','running'].includes(state.compressionJob?.status);$('compressStart').disabled=!ok}
-function compressionMethodUI(){const method=$('compressMethod').value;const map={percentage:'compressPercentagePanel',megabytes:'compressMegabytesPanel',quality:'compressQualityPanel',resolution:'compressResolutionPanel',max_bitrate:'compressMaxBitratePanel'};Object.entries(map).forEach(([key,id])=>$(id).hidden=key!==method)}
-async function loadCompressionCapabilities(force=false){if(state.compressionCaps&&!force)return;$('compressEngineTag').textContent='CHECKING ENCODERS…';$('compressCapabilityText').textContent='Checking the FFmpeg encoders available on this PC…';try{const caps=await api('/api/compress/capabilities');state.compressionCaps=caps;const select=$('compressCodec');select.innerHTML='';const add=(id,label,enabled)=>{const option=document.createElement('option');option.value=id;option.textContent=label;option.disabled=!enabled;select.append(option)};add('h264_cpu','H.264 · CPU',!!caps.cpu?.h264);add('h265_cpu','H.265 · CPU',!!caps.cpu?.h265);for(const gpu of caps.gpu||[])add(gpu.id,gpu.label,true);if(caps.cpu?.h264)select.value='h264_cpu';else if(caps.cpu?.h265)select.value='h265_cpu';const gpuCount=(caps.gpu||[]).length;$('compressEngineTag').textContent=gpuCount?gpuCount+' GPU ENCODER'+(gpuCount>1?'S':'')+' DETECTED':'CPU-ONLY MODE';$('compressModeTitle').textContent=gpuCount?'HARDWARE + CPU ENCODERS':'CPU-FIRST MODE';$('compressCapabilityText').textContent='FFmpeg encoders: '+(caps.encoders?.join(', ')||'no supported encoders')+'. '+(gpuCount?'Working GPU encoders were verified with a test encode.':'No usable GPU encoder was detected. Compression will use CPU encoders.');$('compressCodecHelp').textContent=caps.cpu?.h264?'H.264 offers broad compatibility and is the recommended starting point for a modest CPU. H.265 is available but usually takes longer.':'H.264 CPU is unavailable in this FFmpeg build. Install a full FFmpeg build with libx264.';if(!caps.cpu?.h264&&!caps.cpu?.h265){$('compressStart').disabled=true;toast('No supported CPU video encoder found in FFmpeg.',true)}compressionSetReady()}catch(e){$('compressEngineTag').textContent='ENCODER CHECK FAILED';$('compressCapabilityText').textContent=e.message;toast(e.message,true)}}
+function compressionSetReady(){
+ const codec=$('compressCodec').value;
+ const available=codec.endsWith('_cpu')
+  ? !!state.compressionCaps?.cpu?.[codec.startsWith('h264')?'h264':'h265']
+  : !!state.compressionCaps?.gpu?.some(x=>x.id===codec);
+ $('compressStart').disabled=!(state.compressionInput&&state.compressionOutput&&available&&!['queued','running'].includes(state.compressionJob?.status));
+}
+function populateCompressionCodecs(){
+ const caps=state.compressionCaps||{},useGpu=$('compressGpuAcceleration').checked,select=$('compressCodec');
+ const previous=select.value;
+ select.innerHTML='';
+ const add=(id,label,enabled)=>{const option=document.createElement('option');option.value=id;option.textContent=label;option.disabled=!enabled;select.append(option)};
+ if(useGpu){
+  for(const gpu of caps.gpu||[])add(gpu.id,gpu.label,true);
+  if(!(caps.gpu||[]).length)add('','No verified GPU encoder on this PC',false);
+ }else{
+  add('h264_cpu','H.264 · CPU',!!caps.cpu?.h264);
+  add('h265_cpu','H.265 · CPU',!!caps.cpu?.h265);
+  if(!caps.cpu?.h264&&!caps.cpu?.h265)add('','No supported CPU encoder found',false);
+ }
+ const options=[...select.options];
+ if(options.some(x=>x.value===previous&&!x.disabled))select.value=previous;
+ else{
+  const preferred=useGpu?(options.find(x=>x.value.startsWith('h264_'))||options.find(x=>!x.disabled))
+   :(options.find(x=>x.value==='h264_cpu'&&!x.disabled)||options.find(x=>!x.disabled));
+  if(preferred)select.value=preferred.value;
+ }
+ compressionCodecChanged();
+ compressionSetReady();
+}
+function compressionMethodUI(){
+ const method=$('compressMethod').value;
+ const map={percentage:'compressPercentagePanel',megabytes:'compressMegabytesPanel',quality:'compressQualityPanel',resolution:'compressResolutionPanel',max_bitrate:'compressMaxBitratePanel'};
+ Object.entries(map).forEach(([key,id])=>$(id).hidden=key!==method);
+ if(['percentage','megabytes'].includes(method)&&$('compressGpuAcceleration').checked){
+  $('compressGpuAcceleration').checked=false;
+  $('compressGpuNote').textContent='GPU acceleration switches off for target percentage/MB. Frex uses two-pass CPU encoding here for more predictable size.';
+  populateCompressionCodecs();
+ }
+ compressionSetReady();
+}
+async function loadCompressionCapabilities(force=false){
+ if(state.compressionCaps&&!force)return;
+ $('compressEngineTag').textContent='CHECKING ENCODERS…';
+ $('compressCapabilityText').textContent='Checking CPU encoders and testing hardware encoders on this PC…';
+ try{
+  const caps=await api('/api/compress/capabilities');
+  state.compressionCaps=caps;
+  const gpuCount=(caps.gpu||[]).length;
+  $('compressGpuAcceleration').disabled=!gpuCount;
+  $('compressGpuNote').textContent=gpuCount
+   ? 'Verified hardware encoders: '+(caps.gpu||[]).map(x=>x.label).join(', ')+'. Turn this on to use them.'
+   : 'No GPU encoder passed the FFmpeg hardware test on this PC. Use CPU encoding here or open the Colab notebook.';
+  $('compressThreads').value=String(caps.recommended_threads||3);
+  $('compressEngineTag').textContent=gpuCount?gpuCount+' VERIFIED GPU ENCODER'+(gpuCount>1?'S':''):'CPU-ONLY MODE';
+  $('compressModeTitle').textContent=gpuCount?'HARDWARE ACCELERATION READY':'CPU-FIRST MODE';
+  $('compressCapabilityText').textContent='CPU threads: '+(caps.cpu_threads||'unknown')+' · Suggested threads: '+(caps.recommended_threads||3)+'. FFmpeg encoders: '+(caps.encoders?.join(', ')||'none')+'. '+(gpuCount?'Each listed GPU encoder passed a live one-frame test.':'No working local GPU encoder was detected; the Colab handoff is available below.');
+  $('compressGpuToggleWrap').style.opacity=gpuCount?'1':'.65';
+  $('compressColabCard').style.display=(!gpuCount||Number(caps.cpu_threads||0)<4)?'block':'none';
+  populateCompressionCodecs();
+  if(!caps.cpu?.h264&&!caps.cpu?.h265&&!gpuCount){
+   $('compressStart').disabled=true;
+   toast('No supported video encoder was found in this FFmpeg build.',true);
+  }
+ }catch(e){
+  $('compressEngineTag').textContent='ENCODER CHECK FAILED';
+  $('compressCapabilityText').textContent=e.message;
+  toast(e.message,true);
+ }
+}
+function compressionGpuModeChanged(){
+ const caps=state.compressionCaps||{};
+ if($('compressGpuAcceleration').checked&&!(caps.gpu||[]).length){
+  $('compressGpuAcceleration').checked=false;
+  toast('No working GPU encoder was detected. Try the Colab notebook instead.',true);
+ }
+ populateCompressionCodecs();
+}
 async function pickCompressionInput(){try{const data=await api('/api/compress/pick-input',{});if(data.cancelled)return;state.compressionInput=data;state.compressionOutput='';$('compressInputName').textContent=data.name;$('compressInputMeta').textContent=compressionBytes(data.size_bytes)+' · '+data.duration_text+' · '+data.width+'×'+data.height+' · '+data.video_codec;$('compressInputPath').textContent=data.path;$('compressSourceSize').textContent=compressionBytes(data.size_bytes);$('compressSourceDuration').textContent=data.duration_text;$('compressSourceResolution').textContent=data.width+'×'+data.height;$('compressOutputName').textContent='No output destination selected';$('compressOutputMeta').textContent='Choose where Frex should save the compressed MP4.';$('compressOutputPath').textContent='OUTPUT · NOT SELECTED';$('compressPickOutput').disabled=false;$('compressPercentHint').textContent='25% of '+compressionBytes(data.size_bytes)+' ≈ '+compressionBytes(data.size_bytes*.25);compressionSetReady()}catch(e){toast(e.message,true)}}
 async function pickCompressionOutput(){if(!state.compressionInput)return;try{const data=await api('/api/compress/pick-output',{input_path:state.compressionInput.path});if(data.cancelled)return;state.compressionOutput=data.path;$('compressOutputName').textContent=data.path.replace(/^.*[\\/]/,'');$('compressOutputMeta').textContent='MP4 output · source file will remain untouched.';$('compressOutputPath').textContent=data.path;compressionSetReady()}catch(e){toast(e.message,true)}}
-function compressionOptions(){return{input_path:state.compressionInput?.path,output_path:state.compressionOutput,codec:$('compressCodec').value,method:$('compressMethod').value,target_percent:$('compressPercent').value,target_mb:$('compressMegabytes').value,quality:$('compressQuality').value,resolution:$('compressResolution').value,max_mbps:$('compressMaxBitrate').value,threads:$('compressThreads').value,audio_kbps:$('compressAudio').value,compatibility:$('compressCompatibility').checked}}
+function compressionOptions(){return{input_path:state.compressionInput?.path,output_path:state.compressionOutput,codec:$('compressCodec').value,use_gpu:$('compressGpuAcceleration').checked,method:$('compressMethod').value,target_percent:$('compressPercent').value,target_mb:$('compressMegabytes').value,quality:$('compressQuality').value,resolution:$('compressResolution').value,max_mbps:$('compressMaxBitrate').value,threads:$('compressThreads').value,audio_kbps:$('compressAudio').value,compatibility:$('compressCompatibility').checked}}
 async function startCompression(){if(!state.compressionInput||!state.compressionOutput)return toast('Choose a source video and output destination first.',true);const codec=$('compressCodec').value,method=$('compressMethod').value;if($('compressCompatibility').checked&&!codec.startsWith('h264'))return toast('Older-device compatibility requires H.264.',true);if(['percentage','megabytes'].includes(method)&&!['h264_cpu','h265_cpu'].includes(codec))return toast('Target-size mode currently uses CPU two-pass encoding. Choose H.264 CPU or H.265 CPU.',true);if(!confirm('Start local video compression? Your original file will not be modified. Keep Frex open until encoding finishes.'))return;try{$('compressStart').disabled=true;$('compressCancel').disabled=false;$('compressProgress').classList.add('show');$('compressProgressFill').style.width='0%';$('compressProgressPercent').textContent='0%';$('compressProgressText').textContent='Starting encoder…';$('compressResult').textContent='';$('compressDownload').classList.remove('show');state.compressionNotified=false;const r=await api('/api/compress/start',compressionOptions());state.compressionJob={id:r.id,status:'running'};ensureCompressionPolling();await pollCompression();toast('Compression started.')}catch(e){toast(e.message,true);$('compressCancel').disabled=true;compressionSetReady()}}
 function ensureCompressionPolling(){if(!state.compressionPolling)state.compressionPolling=setInterval(pollCompression,1000)}
 function stopCompressionPolling(){if(state.compressionPolling){clearInterval(state.compressionPolling);state.compressionPolling=null}}
 async function pollCompression(){try{const job=await api('/api/compress/state');if(!job||job.status==='idle'){stopCompressionPolling();return}state.compressionJob=job;$('compressProgress').classList.add('show');const pct=Math.max(0,Math.min(100,Number(job.progress)||0));$('compressProgressFill').style.width=pct+'%';$('compressProgressPercent').textContent=Math.round(pct)+'%';$('compressProgressText').textContent=job.detail||job.status;$('compressCancel').disabled=!['queued','running'].includes(job.status);if(job.status==='complete'){const ratio=Number(job.output_percent)||0,saved=Number(job.saved_bytes)||0;$('compressResult').textContent='COMPLETE · '+compressionBytes(job.output_size)+' OUTPUT · '+ratio.toFixed(1)+'% OF ORIGINAL · SAVED '+compressionBytes(saved)+'\n'+job.output_path;$('compressDownload').href='/api/compress/download?id='+encodeURIComponent(job.id);$('compressDownload').download=job.output_path.replace(/^.*[\\/]/,'');$('compressDownload').classList.add('show');if(!state.compressionNotified){state.compressionNotified=true;toast('Compressed video is ready.')}}else if(job.status==='failed'||job.status==='cancelled'){$('compressResult').textContent=(job.status==='failed'?'FAILED · ':'CANCELLED · ')+(job.error||job.detail||'');if(!state.compressionNotified){state.compressionNotified=true;toast(job.error||job.detail||'Compression stopped.',job.status==='failed')}}if(['complete','failed','cancelled'].includes(job.status)){stopCompressionPolling();$('compressCancel').disabled=true;compressionSetReady()}}catch(e){$('compressProgressText').textContent=e.message;stopCompressionPolling()}}
 async function cancelCompression(){try{await api('/api/compress/cancel',{});$('compressCancel').disabled=true;toast('Compression cancellation requested.')}catch(e){toast(e.message,true)}}
-function compressionCodecChanged(){const codec=$('compressCodec').value;const h264=codec.startsWith('h264');$('compressCodecHelp').textContent=codec==='h265_cpu'?'H.265 usually saves space at similar quality, but software encoding can be much slower on a modest CPU.':'H.264 offers broad compatibility and is the recommended starting point for a modest CPU.';if($('compressCompatibility').checked&&!h264){$('compressCompatibility').checked=false;toast('Compatibility mode was turned off because this encoder is not H.264.')}}
-function switchWorkspace(which){const isFrames=which==='frames',isCompress=which==='compress';$('downloadWorkspace').style.display=(!isFrames&&!isCompress)?'grid':'none';$('frameWorkspace').classList.toggle('active',isFrames);$('compressWorkspace').classList.toggle('active',isCompress);$('downloadTab').classList.toggle('active',!isFrames&&!isCompress);$('framesTab').classList.toggle('active',isFrames);$('compressTab').classList.toggle('active',isCompress);if(isCompress){loadCompressionCapabilities();if(state.compressionJob&&['queued','running'].includes(state.compressionJob.status))ensureCompressionPolling()}}
+function compressionCodecChanged(){const codec=$('compressCodec').value||'h264_cpu';const h264=codec.startsWith('h264');const h265=codec.startsWith('h265')||codec==='hevc_nvenc'||codec==='hevc_amf'||codec==='hevc_qsv';const gpu=!codec.endsWith('_cpu');$('compressCodecHelp').textContent=h265?'H.265/HEVC often saves space compared with H.264 at similar visual quality, but the gain varies by footage and settings. Hardware encoding is usually faster; CPU encoding can be more efficient at a given bitrate.':gpu?'Hardware H.264 encoding uses the verified GPU encoder. It is generally faster, while file size and quality depend on the encoder and quality setting.':'H.264 offers broad compatibility and is a good default. CPU encoding can be slower than a working hardware encoder.';if($('compressCompatibility').checked&&!h264){$('compressCompatibility').checked=false;toast('Compatibility mode was turned off because this encoder is not H.264.')}}
+function switchWorkspace(which){const isFrames=which==='frames',isCompress=which==='compress',isThumbs=which==='thumbnails';$('downloadWorkspace').style.display=(!isFrames&&!isCompress&&!isThumbs)?'grid':'none';$('frameWorkspace').classList.toggle('active',isFrames);$('compressWorkspace').classList.toggle('active',isCompress);$('thumbnailWorkspace').classList.toggle('active',isThumbs);$('downloadTab').classList.toggle('active',!isFrames&&!isCompress&&!isThumbs);$('framesTab').classList.toggle('active',isFrames);$('compressTab').classList.toggle('active',isCompress);$('thumbnailTab').classList.toggle('active',isThumbs);if(isCompress){loadCompressionCapabilities();if(state.compressionJob&&['queued','running'].includes(state.compressionJob.status))ensureCompressionPolling()}}
 function frameTime(v){const s=Math.max(0,Number(v)||0),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=(s%60);return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${sec.toFixed(3).padStart(6,'0')}`:`${String(m).padStart(2,'0')}:${sec.toFixed(3).padStart(6,'0')}`}
 function frameSetProgress(pct,detail){$('frameProgress').classList.add('show');$('frameProgressFill').style.width=Math.max(0,Math.min(100,pct))+'%';$('frameProgressPercent').textContent=Math.round(pct)+'%';$('frameProgressText').textContent=detail||'Working…'}
 function frameAnyBusy(){return state.frameBusy||state.frameBatchBusy}
@@ -466,6 +591,70 @@ function renderFrameBatchItems(items){const host=$('batchFrameList');host.innerH
 function ensureFrameBatchPolling(){if(!state.frameBatchPolling)state.frameBatchPolling=setInterval(pollFrameBatch,1000)}
 async function pollFrameBatch(){if(!state.frameBatch)return;try{const b=await api('/api/frames/batch/state?id='+encodeURIComponent(state.frameBatch.id));state.frameBatch=b;state.frameBatchBusy=['queued','processing','packaging'].includes(b.status);$('batchFrameResults').classList.add('show');$('batchFrameSummary').textContent=`${b.completed} COMPLETE · ${b.failed} FAILED · ${b.total} TOTAL`;const pct=Number(b.progress)||0;$('batchFramePercent').textContent=Math.round(pct)+'%';$('batchFrameProgressFill').style.width=Math.max(0,Math.min(100,pct))+'%';$('batchFrameStatus').textContent=b.detail||'';renderFrameBatchItems(b.items);frameSetSelectionUI();$('generateFrames').disabled=state.frameBatchBusy;$('directDownloadFrames').disabled=state.frameBatchBusy;$('startFrameBatch').disabled=state.frameBatchBusy;$('cancelFrameBatch').disabled=!state.frameBatchBusy;if(b.download_ready){$('batchFrameDownload').href='/api/frames/batch/download?id='+encodeURIComponent(b.id);$('batchFrameDownload').download=b.filename;$('batchFrameDownload').classList.add('show')}if(!state.frameBatchBusy){stopFrameBatchPolling();if(!state.frameBatchNotified){state.frameBatchNotified=true;toast(b.status==='failed'?'Batch extraction failed':`Batch ready · ${b.completed} video(s) completed${b.failed?` · ${b.failed} failed`:''}`,b.status==='failed')}}}catch(e){$('batchFrameStatus').textContent=e.message;stopFrameBatchPolling();state.frameBatchBusy=false}}
 async function startBatchFrames(){if(frameAnyBusy())return toast('Finish the current frame task before starting another batch.',true);const urls=$('batchFrameUrls').value.split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean);if(!urls.length)return toast('Paste one or more video links first.',true);if(urls.length>25)return toast('Batch frame extraction is limited to 25 videos.',true);const fps=Number($('frameFps').value);if(!Number.isFinite(fps)||fps<.1||fps>30)return toast('FPS must be between 0.1 and 30.',true);if(state.advanced&&$('authSource').value!=='No login'&&!state.confirmedAuth){const ok=await showAuthConfirm();if(!ok)return;state.confirmedAuth=true}try{$('startFrameBatch').disabled=true;$('batchFrameStatus').textContent='Starting sequential batch…';$('batchFrameResults').classList.add('show');$('batchFrameDownload').classList.remove('show');const r=await api('/api/frames/batch/start',{urls,fps,start:$('frameStart').value.trim(),end:$('frameEnd').value.trim(),format:$('frameFormat').value,options:getOptions()});state.frameBatch={...r};state.frameBatchBusy=true;state.frameBatchNotified=false;frameSetSelectionUI();renderFrameBatchItems(urls.map((url,index)=>({index:index+1,title:url,status:'queued',detail:'Waiting in queue'})));ensureFrameBatchPolling();await pollFrameBatch();toast(`Batch started · ${r.total} video(s)`)}catch(e){$('batchFrameStatus').textContent=e.message;toast(e.message,true);$('startFrameBatch').disabled=false}}
+function extractYouTubeVideoId(raw){
+ try{
+  const url=new URL(String(raw||'').trim()),host=url.hostname.toLowerCase();
+  if(!['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be','www.youtu.be','youtube-nocookie.com','www.youtube-nocookie.com'].includes(host))return null;
+  let id='';
+  if(host==='youtu.be'||host==='www.youtu.be')id=url.pathname.split('/').filter(Boolean)[0]||'';
+  else{id=url.searchParams.get('v')||'';if(!id){const parts=url.pathname.split('/').filter(Boolean);if(['shorts','embed','live','v'].includes(parts[0]))id=parts[1]||''}}
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+ }catch{return null}
+}
+const thumbnailVariants=[
+ {key:'maxresdefault',name:'Maximum resolution',expected:'Up to 1280 × 720'},
+ {key:'sddefault',name:'Standard',expected:'Up to 640 × 480'},
+ {key:'hqdefault',name:'High quality',expected:'Up to 480 × 360'}
+];
+async function extractThumbnails(){
+ const id=extractYouTubeVideoId($('thumbnailUrl').value),grid=$('thumbnailGrid');
+ grid.innerHTML='';
+ if(!id){$('thumbnailStatus').textContent='Paste a valid YouTube watch, Shorts, live, embed or youtu.be URL.';return}
+ $('thumbnailExtract').disabled=true;$('thumbnailExtract').textContent='CHECKING…';
+ $('thumbnailStatus').textContent='Checking which thumbnail sizes are available…';
+ thumbnailVariants.forEach(variant=>{
+  const card=document.createElement('article');card.className='thumbnail-card';
+  const img=document.createElement('img');img.alt=variant.name+' thumbnail';img.referrerPolicy='no-referrer';
+  const body=document.createElement('div');body.className='thumbnail-card-body';
+  const title=document.createElement('div');title.className='thumbnail-card-title';
+  const name=document.createElement('span');name.textContent=variant.name;
+  const stateLabel=document.createElement('span');stateLabel.className='thumbnail-state';stateLabel.textContent='CHECKING';
+  title.append(name,stateLabel);
+  const meta=document.createElement('div');meta.className='thumbnail-card-meta';meta.textContent=variant.expected;
+  const button=document.createElement('button');button.type='button';button.className='btn btn-dark';button.textContent='DOWNLOAD IMAGE';button.disabled=true;
+  const imageUrl='https://i.ytimg.com/vi/'+id+'/'+variant.key+'.jpg';
+  img.onload=()=>{
+   if(img.naturalWidth>120&&img.naturalHeight>90){
+    stateLabel.textContent='AVAILABLE · '+img.naturalWidth+' × '+img.naturalHeight;
+    meta.textContent=img.naturalWidth+' × '+img.naturalHeight+' pixels · '+variant.expected;
+    button.disabled=false;button.addEventListener('click',()=>downloadThumbnail(imageUrl,'Frex_'+id+'_'+variant.key+'.jpg'));
+   }else{
+    stateLabel.textContent='UNAVAILABLE';stateLabel.classList.add('unavailable');meta.textContent='YouTube does not provide this size for the selected video.';img.removeAttribute('src');button.textContent='NOT AVAILABLE';
+   }
+  };
+  img.onerror=()=>{stateLabel.textContent='UNAVAILABLE';stateLabel.classList.add('unavailable');meta.textContent='YouTube does not provide this size for the selected video.';button.textContent='NOT AVAILABLE';button.disabled=true};
+  body.append(title,meta,button);card.append(img,body);grid.append(card);img.src=imageUrl;
+ });
+ $('thumbnailStatus').textContent='Thumbnail checks started for video '+id+'. Unavailable sizes are marked individually.';
+ $('thumbnailExtract').disabled=false;$('thumbnailExtract').textContent='EXTRACT THUMBNAILS ↗';
+}
+async function downloadThumbnail(url,filename){
+ try{
+  const response=await fetch(url,{mode:'cors',cache:'no-store'});
+  if(!response.ok)throw new Error('Image download failed.');
+  const blob=await response.blob(),objectUrl=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=objectUrl;link.download=filename;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+ }catch{
+  const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';document.body.append(link);link.click();link.remove();
+  $('thumbnailStatus').textContent='The image opened in a new tab. Use Save image as to save it.';
+ }
+}
+
+$('thumbnailExtract').addEventListener('click',extractThumbnails);
+$('thumbnailUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();extractThumbnails()}});
+$('thumbnailPaste').addEventListener('click',async()=>{try{$('thumbnailUrl').value=(await navigator.clipboard.readText()).trim();toast('YouTube link pasted.')}catch{toast('Clipboard access blocked. Use Ctrl+V.',true)}});
+$('compressGpuAcceleration').addEventListener('change',compressionGpuModeChanged);
 $('compressPickInput').addEventListener('click',pickCompressionInput);$('compressPickOutput').addEventListener('click',pickCompressionOutput);$('compressStart').addEventListener('click',startCompression);$('compressCancel').addEventListener('click',cancelCompression);$('compressMethod').addEventListener('change',compressionMethodUI);$('compressCodec').addEventListener('change',compressionCodecChanged);$('compressCompatibility').addEventListener('change',compressionCodecChanged);$('compressQuality').addEventListener('input',()=>$('compressQualityValue').textContent=$('compressQuality').value);$('compressPercent').addEventListener('input',()=>{if(state.compressionInput){const p=Math.max(0,Number($('compressPercent').value)||0);$('compressPercentHint').textContent=p+'% of '+compressionBytes(state.compressionInput.size_bytes)+' ≈ '+compressionBytes(state.compressionInput.size_bytes*p/100)}});compressionMethodUI();
 $('startFrameBatch').addEventListener('click',startBatchFrames);$('pasteFrameBatch').addEventListener('click',async()=>{try{$('batchFrameUrls').value=(await navigator.clipboard.readText()).trim();toast('Video links pasted.')}catch{toast('Clipboard access blocked. Use Ctrl+V.',true)}});$('clearFrameBatch').addEventListener('click',()=>{if(state.frameBatchBusy)return;$('batchFrameUrls').value=''});$('cancelFrameBatch').addEventListener('click',async()=>{if(!state.frameBatch)return;try{await api('/api/frames/batch/cancel',{id:state.frameBatch.id});toast('Batch cancellation requested.')}catch(e){toast(e.message,true)}});
 $('frameFps').addEventListener('input',()=>{const f=Number($('frameFps').value)||0;$('frameRatePreview').textContent=`${f} FPS`;$('frameEstimate').textContent=f<=0?'Enter a valid sample rate.':state.frameSession?`About ${Math.round((state.frameSession.end-state.frameSession.start)*Math.min(f,Number(state.frameSession.source_fps)||f)).toLocaleString()} samples at the selected rate. Actual samples cannot exceed the source frame rate.`:'Source duration is checked when extraction starts. Use DIRECT DOWNLOAD ZIP for jobs that exceed the 12,000-frame preview limit.'});
@@ -476,7 +665,7 @@ $('selectAllFrames').addEventListener('click',()=>{if(!state.frameSession)return
 $('clearFrameSelection').addEventListener('click',()=>{state.frameSelected.clear();loadFramePage(state.frameOffset)});
 $('invertFrameSelection').addEventListener('click',()=>{if(!state.frameSession)return;const next=new Set();for(let i=0;i<state.frameSession.frame_count;i++)if(!state.frameSelected.has(i))next.add(i);state.frameSelected=next;loadFramePage(state.frameOffset)});
 $('framePrevPage').addEventListener('click',()=>loadFramePage(Math.max(0,state.frameOffset-state.framePageSize)));$('frameNextPage').addEventListener('click',()=>loadFramePage(state.frameOffset+state.framePageSize));
-$('downloadTab').addEventListener('click',()=>switchWorkspace('download'));$('framesTab').addEventListener('click',()=>switchWorkspace('frames'));$('compressTab').addEventListener('click',()=>switchWorkspace('compress'));
+$('downloadTab').addEventListener('click',()=>switchWorkspace('download'));$('framesTab').addEventListener('click',()=>switchWorkspace('frames'));$('compressTab').addEventListener('click',()=>switchWorkspace('compress'));$('thumbnailTab').addEventListener('click',()=>switchWorkspace('thumbnails'));
 
 // Event wiring — every visible control has a real action.
 $('addSingle').addEventListener('click',()=>{const u=$('singleUrl').value.trim();if(!u)return toast('Paste a link first.',true);addUrls([u]);$('singleUrl').value=''});

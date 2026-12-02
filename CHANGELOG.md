@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.4.0
+
+- Added an explicit GPU acceleration toggle that exposes only hardware encoders which pass a real FFmpeg test encode.
+- Added CPU thread recommendations based on detected logical CPU count and verified GPU capability reporting.
+- Added clearer CPU/GPU trade-offs and retained CPU two-pass encoding for target percentage/MB modes.
+- Added a Google Colab GPU notebook handoff for lower-powered devices; users upload their video copy to their own Colab runtime.
+- Added a dedicated YouTube Thumbnail Extractor workspace to the Windows desktop app with max-resolution, standard and high-quality previews and per-size downloads.
+- Documented Colab's dynamic GPU availability and free-runtime limits.
+
+
 ## 3.3.0
 
 - Added a dedicated YouTube Thumbnail Downloader workspace.

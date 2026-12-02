@@ -31,6 +31,10 @@ REQUIREMENTS
 
 FEATURES
 --------
+- Video Size Studio with H.264/H.265 CPU encoding and verified GPU encoders where supported by FFmpeg and the installed driver.
+- Five compression methods: target percentage, target MB, quality, resolution and maximum bitrate. Target-size mode uses two-pass CPU encoding; results are approximate.
+- Optional Google Colab notebook handoff for users who want to use an available cloud GPU in their own Colab session.
+- YouTube Thumbnail Extractor with available max-resolution, standard and high-quality image variants.
 - Single video downloads and sequential batch queue.
 - Quality and format selection.
 - Fast / precise trim controls where supported by the selected media.
