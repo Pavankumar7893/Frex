@@ -47,15 +47,11 @@ The notebook runs in the user's own Google Colab session. The user uploads a cop
 
 **Free Colab GPU access is not guaranteed.** Google dynamically restricts free-tier GPU availability, does not publish fixed usage limits, and may end idle or long-running sessions. The official FAQ currently says free runtimes can run for at most 12 hours depending on availability and usage patterns; actual sessions may be shorter. See the [official Colab FAQ](https://research.google.com/colaboratory/faq.html). The notebook uses Colab's notebook interface; it does not expose a Colab worker as a Frex web service.
 
-## Install (no terminal required)
+## Windows installer status
 
-1. Download `Frex_Windows_Desktop_Installer.zip` from the latest GitHub Release.
-2. In File Explorer, right-click the ZIP and choose **Extract All**.
-3. Open the extracted folder and double-click `Setup_Frex.vbs`.
-4. The setup checks for Python and WebView2, installs the required Python components, and creates Desktop and Start Menu shortcuts.
-5. Launch Frex from its Desktop or Start Menu shortcut.
+The v3.4.0 release is currently **source-only**. A matching one-click Windows installer has not yet been rebuilt and tested, so there is no current v3.4.0 installer ZIP attached to the release. Do not use the older `release/Frex_Windows_Desktop_Installer.zip` as a v3.4.0 build; it does not include the new release features.
 
-See [`installer/README_Frex.txt`](installer/README_Frex.txt) for troubleshooting and install details.
+To use the v3.4.0 source now, follow the developer setup below. A refreshed no-terminal Windows installer should be published only after it has been regenerated and tested against this source revision.
 
 ## Developer setup
 
