@@ -58,6 +58,18 @@ def _unique_path(folder: Path, stem: str, suffix: str) -> Path:
 class OmniConverter:
     def __init__(self, ffmpeg: str | None = None) -> None:
         self.ffmpeg = ffmpeg or shutil.which("ffmpeg")
+        self.ffmpeg_encoders: set[str] = set()
+        if self.ffmpeg:
+            try:
+                probe = subprocess.run([self.ffmpeg, "-hide_banner", "-encoders"], capture_output=True,
+                    text=True, encoding="utf-8", errors="replace", timeout=18, creationflags=NO_WINDOW)
+                import re
+                self.ffmpeg_encoders = set(re.findall(
+                    r"\b(libx264|aac|libmp3lame|pcm_s16le|flac|libvorbis|libopus|pcm_s16be|libvpx-vp9|mpeg4|gif)\b",
+                    (probe.stdout or "") + "\n" + (probe.stderr or "")
+                ))
+            except Exception:
+                self.ffmpeg_encoders = set()
         self.pandoc = shutil.which("pandoc")
         self.libreoffice = shutil.which("soffice") or shutil.which("libreoffice")
         try:
@@ -118,20 +130,25 @@ class OmniConverter:
                 for ext, label, note, key in image_formats if key in Image.SAVE
             ]})
         if self.ffmpeg:
+            media_formats = [
+                ("mp4", "MP4", "H.264 + AAC · broad compatibility", {"libx264", "aac"}),
+                ("mkv", "MKV", "Matroska · H.264 + AAC", {"libx264", "aac"}),
+                ("mov", "MOV", "QuickTime · H.264 + AAC", {"libx264", "aac"}),
+                ("webm", "WebM", "VP9 + Opus", {"libvpx-vp9", "libopus"}),
+                ("avi", "AVI", "Legacy compatibility", {"mpeg4", "libmp3lame"}),
+                ("gif", "GIF", "Video to animated GIF", {"gif"}),
+                ("mp3", "MP3", "Compressed audio", {"libmp3lame"}),
+                ("m4a", "M4A / AAC", "AAC audio", {"aac"}),
+                ("aac", "AAC", "AAC audio stream", {"aac"}),
+                ("wav", "WAV", "Uncompressed audio", {"pcm_s16le"}),
+                ("flac", "FLAC", "Lossless audio", {"flac"}),
+                ("ogg", "OGG", "Vorbis audio", {"libvorbis"}),
+                ("opus", "Opus", "Efficient speech/music", {"libopus"}),
+                ("aiff", "AIFF", "Uncompressed audio", {"pcm_s16be"}),
+            ]
             groups.append({"name": "Audio & Video", "engine": "FFmpeg", "formats": [
-                {"ext": "mp4", "label": "MP4", "note": "H.264 + AAC · broad compatibility"},
-                {"ext": "mkv", "label": "MKV", "note": "Matroska container"},
-                {"ext": "mov", "label": "MOV", "note": "QuickTime container"},
-                {"ext": "webm", "label": "WebM", "note": "VP9 + Opus where available"},
-                {"ext": "avi", "label": "AVI", "note": "Legacy compatibility"},
-                {"ext": "gif", "label": "GIF", "note": "Video to animated GIF"},
-                {"ext": "mp3", "label": "MP3", "note": "Compressed audio"},
-                {"ext": "m4a", "label": "M4A / AAC", "note": "AAC audio"},
-                {"ext": "wav", "label": "WAV", "note": "Uncompressed audio"},
-                {"ext": "flac", "label": "FLAC", "note": "Lossless audio"},
-                {"ext": "ogg", "label": "OGG", "note": "Vorbis audio where available"},
-                {"ext": "opus", "label": "Opus", "note": "Efficient speech/music"},
-                {"ext": "aiff", "label": "AIFF", "note": "Uncompressed audio"},
+                {"ext": ext, "label": label, "note": note}
+                for ext, label, note, required in media_formats if required.issubset(self.ffmpeg_encoders)
             ]})
         document_formats = []
         if self.libreoffice:
