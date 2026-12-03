@@ -12,7 +12,6 @@ import io
 import json
 import os
 import shutil
-import sqlite3
 import subprocess
 import tarfile
 import tempfile
@@ -26,13 +25,13 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 
-IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".gif", ".ico", ".jfif", ".jp2", ".j2k", ".pcx", ".ppm", ".pgm", ".pbm", ".sgi"}
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".gif", ".ico", ".jfif", ".jp2", ".j2k", ".pcx", ".ppm", ".pgm", ".pbm", ".sgi", ".heic", ".heif"}
 VIDEO_EXTS = {".mp4", ".m4v", ".mkv", ".mov", ".webm", ".avi", ".mpg", ".mpeg", ".ts", ".mts", ".m2ts", ".flv", ".wmv", ".3gp", ".ogv", ".vob", ".mxf"}
 AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".wav", ".flac", ".ogg", ".opus", ".aiff", ".aif", ".wma", ".amr", ".alac", ".caf"}
 DOCUMENT_EXTS = {".pdf", ".doc", ".docx", ".odt", ".rtf", ".txt", ".md", ".markdown", ".html", ".htm", ".epub", ".tex", ".latex", ".rst", ".asciidoc", ".ppt", ".pptx", ".odp", ".xls", ".xlsx", ".ods", ".csv"}
 DATA_EXTS = {".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".xml", ".yaml", ".yml"}
 SPREADSHEET_EXTS = {".xlsx"}
-ARCHIVE_EXTS = {".zip", ".tar", ".tgz", ".gz", ".tar.gz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz"}
+ARCHIVE_EXTS = {".zip", ".tar", ".tgz", ".tar.gz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz"}
 MAX_FILES = 100
 MAX_ARCHIVE_ENTRIES = 10000
 MAX_ARCHIVE_UNPACK_BYTES = 4 * 1024 * 1024 * 1024
@@ -101,16 +100,22 @@ class OmniConverter:
             "Python built-in": {"available": True, "detail": "JSON, CSV, TSV, XML and ZIP/TAR archives."},
         }
         if self.pillow:
+            from PIL import Image
+            Image.init()
+            image_formats = [
+                ("png", "PNG", "Lossless · transparency", "PNG"),
+                ("jpg", "JPEG", "Photo · universal compatibility", "JPEG"),
+                ("webp", "WebP", "Modern · compact", "WEBP"),
+                ("avif", "AVIF", "Modern AV1 image", "AVIF"),
+                ("bmp", "BMP", "Uncompressed bitmap", "BMP"),
+                ("tiff", "TIFF", "Print and archival", "TIFF"),
+                ("gif", "GIF", "Animated image · 256 colours", "GIF"),
+                ("ico", "ICO", "Icon", "ICO"),
+                ("pdf", "PDF", "Images to PDF", "PDF"),
+            ]
             groups.append({"name": "Images", "engine": "Pillow", "formats": [
-                {"ext": "png", "label": "PNG", "note": "Lossless · transparency"},
-                {"ext": "jpg", "label": "JPEG", "note": "Photo · universal compatibility"},
-                {"ext": "webp", "label": "WebP", "note": "Modern · compact"},
-                {"ext": "avif", "label": "AVIF", "note": "Modern AV1 image · if enabled in Pillow"},
-                {"ext": "bmp", "label": "BMP", "note": "Uncompressed bitmap"},
-                {"ext": "tiff", "label": "TIFF", "note": "Print and archival"},
-                {"ext": "gif", "label": "GIF", "note": "Animated image · 256 colours"},
-                {"ext": "ico", "label": "ICO", "note": "Icon"},
-                {"ext": "pdf", "label": "PDF", "note": "Images to PDF"},
+                {"ext": ext, "label": label, "note": note}
+                for ext, label, note, key in image_formats if key in Image.SAVE
             ]})
         if self.ffmpeg:
             groups.append({"name": "Audio & Video", "engine": "FFmpeg", "formats": [
@@ -355,7 +360,7 @@ class OmniConverter:
 
     def _run(self, command: list[str], timeout: int = 86400) -> None:
         proc = subprocess.Popen(
-            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
             text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW
         )
         with self.lock:
@@ -403,17 +408,14 @@ class OmniConverter:
         if src_ext == ".pdf" and target in image_targets - {"pdf"} and self.pymupdf:
             self._pdf_to_image(source, output, target)
             return
-        if (src_ext in IMAGE_EXTS or target in image_targets) and self.pillow and target in image_targets:
+        if src_ext in IMAGE_EXTS and target in image_targets and self.pillow:
             self._convert_image(source, output, target, options)
             return
-        if (src_ext in VIDEO_EXTS | AUDIO_EXTS or target in media_targets) and self.ffmpeg and target in media_targets:
+        if src_ext in VIDEO_EXTS | AUDIO_EXTS and target in media_targets and self.ffmpeg:
             self._convert_media(source, output, src_ext, target)
             return
-        if src_ext in DOCUMENT_EXTS and (self.libreoffice or self.pandoc):
+        if src_ext in DOCUMENT_EXTS and target in DOCUMENT_EXTS and (self.libreoffice or self.pandoc):
             self._convert_document(source, output, target)
-            return
-        if src_ext in AUDIO_EXTS | VIDEO_EXTS and self.ffmpeg:
-            self._convert_media(source, output, src_ext, target)
             return
         raise RuntimeError(
             f"No compatible local engine is available for .{src_ext.lstrip('.')} → .{target}. "
@@ -478,8 +480,9 @@ class OmniConverter:
             raise RuntimeError("PDF-to-image currently exports one page. Split the PDF first or use an image sequence workflow.")
         pix = document[0].get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
         image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-        fmt = "JPEG" if target in ("jpg", "jpeg") else target.upper()
-        image.save(output, format=fmt, quality=92 if fmt == "JPEG" else None)
+        fmt = "JPEG" if target in ("jpg", "jpeg") else ("TIFF" if target == "tiff" else target.upper())
+        save_options = {"quality": 92} if fmt == "JPEG" else {}
+        image.save(output, format=fmt, **save_options)
 
     def _convert_media(self, source: Path, output: Path, src_ext: str, target: str) -> None:
         source_is_video = src_ext in VIDEO_EXTS
