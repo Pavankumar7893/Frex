@@ -84,6 +84,11 @@ class OmniConverter:
         except Exception:
             self.openpyxl = False
         try:
+            import pillow_heif  # noqa: F401
+            self.heif = True
+        except Exception:
+            self.heif = False
+        try:
             import yaml  # noqa: F401
             self.yaml = True
         except Exception:
@@ -102,7 +107,8 @@ class OmniConverter:
     def capabilities(self) -> dict[str, Any]:
         groups: list[dict[str, Any]] = []
         engines = {
-            "Pillow": {"available": self.pillow, "detail": "Image conversion, including AVIF when supported by the installed Pillow build."},
+            "Pillow": {"available": self.pillow, "detail": "Image conversion; writable formats are checked against the installed Pillow build."},
+            "pillow-heif": {"available": self.heif, "detail": "Optional HEIC/HEIF decoding and encoding plugin."},
             "FFmpeg": {"available": bool(self.ffmpeg), "detail": "Audio/video transcodes; actual codecs depend on this FFmpeg build."},
             "Pandoc": {"available": bool(self.pandoc), "detail": "Text and document markup conversion."},
             "LibreOffice": {"available": bool(self.libreoffice), "detail": "Office document, spreadsheet and presentation conversion."},
@@ -425,7 +431,7 @@ class OmniConverter:
         if src_ext == ".pdf" and target in image_targets - {"pdf"} and self.pymupdf:
             self._pdf_to_image(source, output, target)
             return
-        if src_ext in IMAGE_EXTS and target in image_targets and self.pillow:
+        if src_ext in IMAGE_EXTS and target in image_targets and self.pillow and (src_ext not in {".heic", ".heif"} or self.heif):
             self._convert_image(source, output, target, options)
             return
         if src_ext in VIDEO_EXTS | AUDIO_EXTS and target in media_targets and self.ffmpeg:
