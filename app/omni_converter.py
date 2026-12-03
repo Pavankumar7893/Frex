@@ -675,10 +675,22 @@ class OmniConverter:
                 raise RuntimeError("XLSX can be converted here to CSV/JSON. Use LibreOffice for other workbook formats.")
         else:
             if target != "xlsx":
-                raise RuntimeError("CSV/TSV to spreadsheet conversion outputs XLSX.")
-            raw = source.read_text(encoding="utf-8-sig")
-            delimiter = "\t" if src_ext == ".tsv" else ","
-            rows = list(csv.reader(io.StringIO(raw), delimiter=delimiter))
+                raise RuntimeError("Structured data to spreadsheet conversion outputs XLSX.")
+            if src_ext in (".csv", ".tsv"):
+                raw = source.read_text(encoding="utf-8-sig")
+                delimiter = "\t" if src_ext == ".tsv" else ","
+                rows = list(csv.reader(io.StringIO(raw), delimiter=delimiter))
+            else:
+                data = self._read_data(source, src_ext)
+                records = self._to_rows(data)
+                headers = list(dict.fromkeys(key for record in records for key in record.keys()))
+                rows = [headers]
+                for record in records:
+                    rows.append([
+                        json.dumps(record.get(key), ensure_ascii=False, default=str)
+                        if isinstance(record.get(key), (dict, list)) else record.get(key)
+                        for key in headers
+                    ])
             workbook = openpyxl.Workbook(write_only=True)
             sheet = workbook.create_sheet(title="Converted")
             for row in rows:
