@@ -1,9 +1,9 @@
 # Frex
 
-**Frex** is a Windows desktop video downloader and frame-extraction studio. It combines a local Python service with a dark WebView2 interface.
+**Frex** is a Windows desktop media downloader, frame-extraction studio, video compressor and local-first file conversion studio. It combines a Python service with a dark WebView2 interface.
 
-> Documentation version: **3.4.0**  
-> Source release: **v3.4.0** (the matching Windows installer is not yet rebuilt).  
+> Documentation version: **3.5.0**  
+> Source release: **v3.5.0** (the matching Windows installer is not yet rebuilt).  
 > Platform: **Windows 10/11**  
 > Processing: **local on your PC**
 
@@ -25,6 +25,15 @@
 - YouTube Thumbnail Downloader with three previewable variants: max resolution (`maxresdefault`), standard (`sddefault`), and high quality (`hqdefault`); download each available image directly.
 - Structured batch ZIP: numbered per-video folders, full-resolution frames, per-video `metadata.json`, plus batch `manifest.json` and `manifest.csv`; aggregate cap of 50,000 frames per batch.
 - Native Windows desktop window using `pywebview` and Microsoft Edge WebView2.
+- **Omni Converter (desktop):** batch conversion for common image, audio/video, document, presentation, spreadsheet, structured-data and archive formats. The output catalogue is based on local engine detection.
+- Image conversion through Pillow: PNG, JPEG, WebP, AVIF, BMP, TIFF, GIF, ICO and image-to-PDF where the installed build supports the writer.
+- Audio/video conversion through FFmpeg: common MP4/MKV/MOV/WebM/AVI/GIF outputs and MP3/M4A/AAC/WAV/FLAC/OGG/Opus/AIFF outputs, but only when the installed FFmpeg binary exposes the required encoders.
+- Structured data conversion using Python's built-in JSON/JSONL/CSV/TSV/XML support plus PyYAML for YAML. Supports JSON/JSONL/CSV/TSV/XML/YAML interchange.
+- XLSX conversion through openpyxl: CSV/TSV/JSON/XML/YAML table data to XLSX, and XLSX active worksheet to CSV/JSON. Office formats beyond XLSX use LibreOffice when installed.
+- Document and presentation conversion through optional LibreOffice or Pandoc. The available output formats vary by detected engine.
+- Archive repacking through Python's standard library: ZIP, TAR, TAR.GZ, TAR.BZ2 and TAR.XZ. Archive extraction is path-checked and bounded to 10,000 files / 4 GiB per input.
+- Multi-file batches up to 100 items, one output format per batch, output folder selection, per-file status, cancellation, unique output names and preservation of original files.
+- Optional HEIC/HEIF decoding through pillow-heif and optional PDF-to-image rendering through PyMuPDF, when installed and compatible with the user's Python version.
 
 
 ## Frex Web Studio (GitHub Pages + Render)
@@ -49,9 +58,9 @@ The notebook runs in the user's own Google Colab session. The user uploads a cop
 
 ## Windows installer status
 
-The v3.4.0 release is currently **source-only**. A matching one-click Windows installer has not yet been rebuilt and tested, so there is no current v3.4.0 installer ZIP attached to the release. Do not use the older `release/Frex_Windows_Desktop_Installer.zip` as a v3.4.0 build; it does not include the new release features.
+The v3.5.0 release is currently **source-only**. A matching one-click Windows installer has not yet been rebuilt and tested, so there is no v3.5.0 installer ZIP attached to the release. Do not use the older `release/Frex_Windows_Desktop_Installer.zip` as a v3.5.0 build; it does not include the Omni Converter or the other current release features.
 
-To use the v3.4.0 source now, follow the developer setup below. A refreshed no-terminal Windows installer should be published only after it has been regenerated and tested against this source revision.
+To use the v3.5.0 source now, follow the developer setup below. A refreshed no-terminal Windows installer should be published only after it has been regenerated and tested against this source revision.
 
 ## Developer setup
 
@@ -68,7 +77,14 @@ The installer is a VBScript wrapper for user-level setup; source files are in `a
 
 - `pywebview` — native desktop window.
 - `yt-dlp` — supported-source metadata and media downloads.
-- `imageio-ffmpeg` — FFmpeg helper used by frame extraction if system FFmpeg is unavailable.
+- `imageio-ffmpeg` — FFmpeg helper used by frame extraction and media conversion if system FFmpeg is unavailable.
+- `Pillow` — image conversion.
+- `openpyxl` — XLSX workbook conversion.
+- `PyYAML` — YAML structured-data conversion.
+- Optional `LibreOffice` — office, PDF and presentation conversions.
+- Optional `Pandoc` — markup and document conversions.
+- Optional `pillow-heif` — HEIC/HEIF image support.
+- Optional `PyMuPDF` — PDF page rendering to images.
 - Microsoft Edge WebView2 Runtime — Windows web rendering.
 
 These dependencies are installed on the user's machine by the installer or via `requirements.txt` for development.
@@ -86,12 +102,13 @@ These dependencies are installed on the user's machine by the installer or via `
 - Download availability depends on `yt-dlp` support, source accessibility, and the user's rights/access to the media.
 - Frame export is limited by source duration, FPS, available storage, and the app's built-in frame-count safeguards.
 - Thumbnail Downloader currently supports YouTube video URLs and only offers image variants that YouTube actually serves; some videos do not have all three sizes.
+- Omni Converter is capability-aware, not a magical universal translator. Proprietary, encrypted, DRM-protected, application-specific and unsupported binary formats cannot be converted by a generic extension change. LibreOffice and Pandoc are optional external installs; document layout and metadata can change. XLSX-to-CSV/JSON reads the active worksheet only. PDF-to-image supports one-page export per file when optional PyMuPDF is installed.
 - Some trim / merge / format combinations require FFmpeg.
 - Video compression is CPU-intensive. H.265 software encoding can take substantially longer than H.264, especially on low-power processors. Target-size modes use two-pass encoding and produce an approximate target size; container overhead and audio encoding mean byte-exact sizes cannot be guaranteed. GPU encoders are offered only when detected and successfully initialized by the installed FFmpeg build.
 
 ## Project status
 
-The 3.4.0 source includes hardware-aware video compression, the Google Colab notebook handoff, and the desktop YouTube Thumbnail Extractor. The matching Windows installer ZIP has not yet been rebuilt and tested against this source revision; the v3.4.0 release will therefore be labelled as a source release unless a refreshed installer is generated and verified separately. The Android Studio project and Android release are not included in this repository version.
+The 3.5.0 source adds the capability-aware Omni Converter to v3.4.0's hardware-aware video compression, Google Colab notebook handoff and desktop YouTube Thumbnail Extractor. The matching Windows installer ZIP has not yet been rebuilt and tested against this source revision; v3.5.0 is therefore a source release until a refreshed installer is generated and verified separately. The public Frex Web Studio remains separate; this Omni Converter workspace is part of the Windows desktop app. The Android Studio project and Android release are not included in this repository version.
 
 ## License
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frex 3.4.0 - downloader, frame studio, video compressor, and thumbnail extractor.
+"""Frex 3.5.0 - downloader, frame studio, video compressor, thumbnail extractor, and omni converter.
 
 Run with Python 3.10+. The UI is served only on 127.0.0.1; no cloud service is used.
 Install/update downloader: py -m pip install -U yt-dlp
@@ -28,6 +28,11 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
+
+try:
+    from .omni_converter import OmniConverter
+except ImportError:
+    from omni_converter import OmniConverter
 
 APP_NAME = "Frex"
 BASE_DIR = Path(__file__).resolve().parent
@@ -2001,10 +2006,11 @@ class FrexService:
 
 
 SERVICE = FrexService()
+CONVERTER = OmniConverter(SERVICE.ffmpeg)
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "FrexLocal/3.3.0"
+    server_version = "FrexLocal/3.5.0"
 
     def log_message(self, fmt, *args):
         # Keep access logs quiet; they may contain request paths with URL parameters.
@@ -2056,6 +2062,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, SERVICE.status())
         if self.path == "/api/state":
             return self._send(200, SERVICE.state())
+        if self.path == "/api/convert/capabilities":
+            return self._send(200, CONVERTER.capabilities())
+        if self.path == "/api/convert/state":
+            return self._send(200, CONVERTER.state())
         parsed = urlparse(self.path)
         if parsed.path == "/api/compress/state":
             return self._send(200, SERVICE.compression_state())
@@ -2132,6 +2142,18 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, {"error": "Local requests only."})
         try:
             data = self._json_body() if self.path not in ("/api/cancel", "/api/pick-folder", "/api/pick-cookies", "/api/install") else {}
+            if self.path == "/api/convert/pick-inputs":
+                return self._send(200, CONVERTER.pick_inputs())
+            if self.path == "/api/convert/pick-output":
+                return self._send(200, CONVERTER.pick_output_folder())
+            if self.path == "/api/convert/start":
+                return self._send(200, CONVERTER.start(
+                    data.get("paths") or [], str(data.get("output_dir") or ""),
+                    str(data.get("target_format") or ""), data.get("options") or {}
+                ))
+            if self.path == "/api/convert/cancel":
+                CONVERTER.cancel()
+                return self._send(200, {"ok": True})
             if self.path == "/api/inspect":
                 result = SERVICE.inspect(str(data.get("url", "")), data.get("options") or {})
                 return self._send(200, result)
@@ -2226,7 +2248,7 @@ def main() -> None:
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True
     url = f"http://127.0.0.1:{port}/"
-    SERVICE.log("Frex 3.3.0 desktop service started. Processing runs locally.")
+    SERVICE.log("Frex 3.5.0 desktop service started. Conversion and media processing run locally.")
     server_thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.4}, daemon=True)
     server_thread.start()
 
@@ -2234,7 +2256,7 @@ def main() -> None:
         try:
             import webview
             window = webview.create_window(
-                "Frex — Video & Frame Studio", url,
+                "Frex — Media & File Studio", url,
                 width=1440, height=960, min_size=(1024, 720),
                 background_color="#050507", text_select=True,
             )
@@ -2257,6 +2279,7 @@ def main() -> None:
             )
         finally:
             SERVICE.cancel()
+            CONVERTER.close()
             try:
                 server.shutdown()
             except Exception:
@@ -2272,6 +2295,7 @@ def main() -> None:
         pass
     finally:
         SERVICE.cancel()
+        CONVERTER.close()
         server.server_close()
 
 

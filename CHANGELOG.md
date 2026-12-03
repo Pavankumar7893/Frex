@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.5.0
+
+- Added a desktop Omni Converter workspace for batches of up to 100 files, one selected target format per batch.
+- Added capability-aware local engine discovery for Pillow, FFmpeg, openpyxl, PyYAML, LibreOffice, Pandoc, and optional HEIC/PDF engines.
+- Added image conversions with Pillow, including JPEG/WebP/AVIF and multi-frame GIF/WebP/TIFF handling where supported by the installed build.
+- Added audio/video conversions through FFmpeg. Output formats are offered only when the required encoders are detected.
+- Added document, presentation and markup conversions through optional LibreOffice or Pandoc.
+- Added structured data conversion between JSON, JSONL, CSV, TSV, XML and YAML, plus XLSX conversion via openpyxl.
+- Added ZIP/TAR/TAR.GZ/TAR.BZ2/TAR.XZ archive repacking with traversal checks and extraction-size/file-count limits.
+- Added native multi-file picker, output-folder selection, per-item statuses, batch polling/cancellation, unique filenames and preservation of source files.
+- Added Omni Converter Windows CI coverage for data, image, spreadsheet and archive conversion paths.
+- Documented engine requirements, supported families, lossy conversion caveats and unsupported universal-format claims.
+
 ## 3.4.0
 
 - Added an explicit GPU acceleration toggle that exposes only hardware encoders which pass a real FFmpeg test encode.
