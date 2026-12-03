@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050507">
-<title>Frex 3.4.0 — Save What Moves You</title>
+<title>Frex 3.5.0 — Save What Moves You</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 :root{--bg:#050507;--panel:#111113;--panel2:#17181d;--line:rgba(255,255,255,.09);--text:#f6f7f3;--muted:#94979f;--lime:#e2ff6e;--purple:#9d00ff;--cyan:#00fff0;--pink:#ff3e9e;--shadow:0 24px 70px rgba(0,0,0,.48);--mx:0px;--my:0px}
@@ -87,6 +87,31 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
 .compress-colab-card strong{display:block;font:700 13px Syne,sans-serif;margin-top:8px}
 .compress-colab-card p{font-size:10px;line-height:1.6;color:#aab0b9;margin:8px 0 12px}
 .compress-colab-card small{display:block;color:#7f8994;font-size:9px;line-height:1.5;margin-top:10px}
+.converter-workspace{display:none}.converter-workspace.active{display:block}.converter-card{max-width:1200px;margin:0 auto}
+.converter-intro{max-width:850px;color:#a9abb2;font-size:12px;line-height:1.7;margin:-4px 0 20px}
+.converter-toolbar{display:grid;grid-template-columns:auto minmax(220px,1fr);gap:12px;align-items:center}
+.converter-source-actions{display:flex;gap:9px;flex-wrap:wrap}.converter-output-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25);padding:13px 15px;color:#aeb4bd;font:10px 'JetBrains Mono',monospace}
+.converter-file-head{display:flex;justify-content:space-between;gap:10px;margin:22px 2px 9px;color:#9298a2;font:9px 'JetBrains Mono',monospace;letter-spacing:.13em}
+.converter-file-list{display:grid;gap:7px;max-height:310px;overflow:auto;padding-right:3px}
+.converter-empty{border:1px dashed rgba(255,255,255,.15);border-radius:14px;min-height:90px;display:grid;align-content:center;justify-items:center;text-align:center;color:#8b919b;font:10px/1.7 'JetBrains Mono',monospace;padding:18px}
+.converter-empty span{color:#6c737e}.converter-file-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.035)}
+.converter-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e7e9ec;font-size:11px;font-weight:600}
+.converter-file-meta{font:9px/1.5 'JetBrains Mono',monospace;color:#858d98;overflow-wrap:anywhere;margin-top:3px}
+.converter-file-status{font:9px 'JetBrains Mono',monospace;color:var(--cyan);white-space:nowrap;text-align:right}.converter-file-status.failed{color:#ff8c98}.converter-file-status.complete{color:var(--lime)}
+.converter-settings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.converter-quality-row{display:flex;align-items:center;gap:12px}.converter-quality-row input{flex:1}
+.converter-quality-value{font:11px 'JetBrains Mono',monospace;color:var(--lime);min-width:24px;text-align:right}
+.converter-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:20px}
+.converter-progress{margin-top:18px;padding:16px;border-radius:14px;border:1px solid rgba(226,255,110,.2);background:rgba(226,255,110,.035)}
+.converter-summary{font:10px/1.7 'JetBrains Mono',monospace;color:#adb4bd;margin-top:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+.converter-engine-section{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.converter-engine-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.converter-engine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.converter-engine{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);padding:12px;min-width:0}
+.converter-engine strong{display:block;font-size:11px}.converter-engine span{display:block;font:8px 'JetBrains Mono',monospace;letter-spacing:.08em;margin-top:5px;color:#ffab9e}
+.converter-engine span.available{color:var(--lime)}.converter-engine p{margin:7px 0 0;color:#868e99;font-size:9px;line-height:1.55}
+.converter-footnote{margin:16px 2px 0;color:#777f8a;font:9px/1.7 'JetBrains Mono',monospace}
+@media(max-width:850px){.converter-engine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.converter-toolbar{grid-template-columns:1fr}}
+@media(max-width:600px){.converter-engine-grid,.converter-settings{grid-template-columns:1fr}.converter-source-actions{width:100%}.converter-source-actions>.btn{flex:1}.converter-file-row{grid-template-columns:1fr}.converter-file-status{text-align:left}}
 @media(max-width:850px){.thumbnail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.thumbnail-grid{grid-template-columns:1fr}.thumbnail-url-row .url-entry-wrap{min-width:0;width:100%}.thumbnail-url-row>.btn{width:100%}}
 </style>
@@ -110,6 +135,7 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
     <button class="workspace-tab" id="framesTab" type="button">FRAME EXTRACTOR</button>
     <button class="workspace-tab" id="compressTab" type="button">VIDEO COMPRESSOR</button>
     <button class="workspace-tab" id="thumbnailTab" type="button">THUMBNAIL EXTRACTOR</button>
+    <button class="workspace-tab" id="converterTab" type="button">OMNI CONVERTER</button>
   </nav>
 
   <main class="section-grid" id="downloadWorkspace">
@@ -354,7 +380,44 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
       <div class="thumbnail-footnote">Images are requested directly from YouTube's image host. Some videos do not have every resolution. No video is downloaded for this operation.</div>
     </section>
   </main>
-  <footer class="footer"><span>FREX 3.4.0 · DOWNLOADER + FRAME STUDIO + VIDEO SIZE STUDIO + THUMBNAILS</span><span>DESIGNED TO FEEL GOOD. BUILT TO DO THE WORK.</span><span id="toolStatus">Yt-dlp: checking</span></footer>
+  <main class="converter-workspace" id="converterWorkspace">
+    <section class="card converter-card">
+      <div class="card-head">
+        <div class="head-left"><span class="step lime">05</span><div><div class="card-title">OMNI CONVERTER</div><div class="card-kicker">ONE WORKSPACE · MANY FORMATS · LOCAL PROCESSING</div></div></div>
+        <span class="card-tag" id="converterEngineTag">CHECKING ENGINES…</span>
+      </div>
+      <p class="converter-intro">Convert batches of files between supported image, audio/video, document, spreadsheet, structured-data and archive formats. Files stay on this PC. Output choices depend on the engines available below.</p>
+      <div class="converter-toolbar">
+        <div class="converter-source-actions">
+          <button class="btn btn-white" id="converterPickFiles">＋ CHOOSE FILES</button>
+          <button class="btn btn-dark" id="converterPickFolder">CHOOSE OUTPUT FOLDER</button>
+        </div>
+        <div class="converter-output-path" id="converterOutputPath">OUTPUT · NOT SELECTED</div>
+      </div>
+      <div class="converter-file-head"><span>INPUT FILES</span><span id="converterFileCount">0 FILES · UP TO 100</span></div>
+      <div class="converter-file-list" id="converterFiles"><div class="converter-empty">NO FILES SELECTED<br><span>Choose one or more files to build a conversion batch.</span></div></div>
+      <div class="converter-settings">
+        <div class="frame-field"><label for="converterFormat">OUTPUT FORMAT</label><select class="frame-select" id="converterFormat"><option value="">Checking available formats…</option></select><span class="compress-help">Choose one target format for this batch. Use files from the same family for a clean batch.</span></div>
+        <div class="frame-field"><label for="converterQuality">IMAGE QUALITY · LOSSY FORMATS</label><div class="converter-quality-row"><input class="compress-range" id="converterQuality" type="range" min="50" max="100" value="90"><span class="converter-quality-value" id="converterQualityValue">90</span></div><span class="compress-help">Used for JPEG, WebP and AVIF output. Ignored by lossless formats.</span></div>
+      </div>
+      <div class="converter-actions">
+        <button class="btn btn-lime" id="converterStart" disabled>CONVERT FILES ↗</button>
+        <button class="btn btn-dark" id="converterCancel" disabled>CANCEL BATCH</button>
+        <span class="muted mono" style="font-size:9px">LOCAL ENGINE · ORIGINAL FILES ARE NEVER OVERWRITTEN</span>
+      </div>
+      <div class="converter-progress" id="converterProgress" style="display:none">
+        <div class="progress-head"><span id="converterProgressText">Preparing conversion…</span><span id="converterProgressPercent">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="converterProgressFill"></div></div>
+        <div class="converter-summary" id="converterSummary"></div>
+      </div>
+      <div class="converter-engine-section">
+        <div class="converter-engine-heading"><div class="field-label">DETECTED CONVERSION ENGINES</div><span class="muted mono" style="font-size:9px">AVAILABLE ON THIS PC</span></div>
+        <div class="converter-engine-grid" id="converterEngineGrid"><div class="converter-empty">Detecting local engines…</div></div>
+      </div>
+      <p class="converter-footnote">A universal converter cannot translate every proprietary or encrypted format. Frex lists supported targets from detected engines, reports per-file failures, and never disguises a renamed file as a conversion. Complex document layouts, formulas, fonts and metadata can change between formats. Optional engines such as LibreOffice and Pandoc must be installed separately.</p>
+    </section>
+  </main>
+  <footer class="footer"><span>FREX 3.5.0 · DOWNLOADER + FRAME STUDIO + VIDEO SIZE STUDIO + THUMBNAILS + OMNI CONVERTER</span><span>DESIGNED TO FEEL GOOD. BUILT TO DO THE WORK.</span><span id="toolStatus">Yt-dlp: checking</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-backdrop" id="authModal"><div class="modal"><h3>Use account access?</h3><p>Frex will ask yt-dlp to read the selected local browser session or cookies file. These are sensitive account credentials. Continue only for content your account is already authorized to access. Frex will not bypass DRM, paywalls, or access restrictions.</p><div class="modal-actions"><button class="btn btn-dark" id="authNo">GO BACK</button><button class="btn btn-lime" id="authYes">I UNDERSTAND</button></div></div></div>
@@ -362,7 +425,7 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-2;pointer-events:none;
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const state = {items:[], mode:'Video', quality:'Best available', container:'MP4', folder:'', advanced:false, authSource:'No login', cookieSelected:false, info:null, duration:600, running:false, confirmedAuth:false, lastJobSnapshot:[], frameSession:null, frameSelected:new Set(), frameOffset:0, framePageSize:72, framePolling:null, frameBusy:false, frameRenderedFor:null, framePageLoading:false, frameBatch:null, frameBatchBusy:false, frameBatchPolling:null, frameBatchNotified:false, compressionInput:null, compressionOutput:'', compressionCaps:null, compressionJob:null, compressionPolling:null, compressionNotified:false};
+const state = {items:[], mode:'Video', quality:'Best available', container:'MP4', folder:'', advanced:false, authSource:'No login', cookieSelected:false, info:null, duration:600, running:false, confirmedAuth:false, lastJobSnapshot:[], frameSession:null, frameSelected:new Set(), frameOffset:0, framePageSize:72, framePolling:null, frameBusy:false, frameRenderedFor:null, framePageLoading:false, frameBatch:null, frameBatchBusy:false, frameBatchPolling:null, frameBatchNotified:false, compressionInput:null, compressionOutput:'', compressionCaps:null, compressionJob:null, compressionPolling:null, compressionNotified:false, converterFiles:[], converterOutputDir:'', converterCaps:null, converterJob:null, converterPolling:null, converterNotified:false};
 let pollTimer=null, toastTimer=null;
 function toast(msg,error=false){const el=$('toast');el.textContent=msg;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3800)}
 async function api(path,body){const opts=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};const res=await fetch(path,opts);let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||`Request failed (${res.status})`);return data}
@@ -485,7 +548,33 @@ function stopCompressionPolling(){if(state.compressionPolling){clearInterval(sta
 async function pollCompression(){try{const job=await api('/api/compress/state');if(!job||job.status==='idle'){stopCompressionPolling();return}state.compressionJob=job;$('compressProgress').classList.add('show');const pct=Math.max(0,Math.min(100,Number(job.progress)||0));$('compressProgressFill').style.width=pct+'%';$('compressProgressPercent').textContent=Math.round(pct)+'%';$('compressProgressText').textContent=job.detail||job.status;$('compressCancel').disabled=!['queued','running'].includes(job.status);if(job.status==='complete'){const ratio=Number(job.output_percent)||0,saved=Number(job.saved_bytes)||0;$('compressResult').textContent='COMPLETE · '+compressionBytes(job.output_size)+' OUTPUT · '+ratio.toFixed(1)+'% OF ORIGINAL · SAVED '+compressionBytes(saved)+'\n'+job.output_path;$('compressDownload').href='/api/compress/download?id='+encodeURIComponent(job.id);$('compressDownload').download=job.output_path.replace(/^.*[\\/]/,'');$('compressDownload').classList.add('show');if(!state.compressionNotified){state.compressionNotified=true;toast('Compressed video is ready.')}}else if(job.status==='failed'||job.status==='cancelled'){$('compressResult').textContent=(job.status==='failed'?'FAILED · ':'CANCELLED · ')+(job.error||job.detail||'');if(!state.compressionNotified){state.compressionNotified=true;toast(job.error||job.detail||'Compression stopped.',job.status==='failed')}}if(['complete','failed','cancelled'].includes(job.status)){stopCompressionPolling();$('compressCancel').disabled=true;compressionSetReady()}}catch(e){$('compressProgressText').textContent=e.message;stopCompressionPolling()}}
 async function cancelCompression(){try{await api('/api/compress/cancel',{});$('compressCancel').disabled=true;toast('Compression cancellation requested.')}catch(e){toast(e.message,true)}}
 function compressionCodecChanged(){const codec=$('compressCodec').value||'h264_cpu';const h264=codec.startsWith('h264');const h265=codec.startsWith('h265')||codec==='hevc_nvenc'||codec==='hevc_amf'||codec==='hevc_qsv';const gpu=!codec.endsWith('_cpu');$('compressCodecHelp').textContent=h265?'H.265/HEVC often saves space compared with H.264 at similar visual quality, but the gain varies by footage and settings. Hardware encoding is usually faster; CPU encoding can be more efficient at a given bitrate.':gpu?'Hardware H.264 encoding uses the verified GPU encoder. It is generally faster, while file size and quality depend on the encoder and quality setting.':'H.264 offers broad compatibility and is a good default. CPU encoding can be slower than a working hardware encoder.';if($('compressCompatibility').checked&&!h264){$('compressCompatibility').checked=false;toast('Compatibility mode was turned off because this encoder is not H.264.')}}
-function switchWorkspace(which){const isFrames=which==='frames',isCompress=which==='compress',isThumbs=which==='thumbnails';$('downloadWorkspace').style.display=(!isFrames&&!isCompress&&!isThumbs)?'grid':'none';$('frameWorkspace').classList.toggle('active',isFrames);$('compressWorkspace').classList.toggle('active',isCompress);$('thumbnailWorkspace').classList.toggle('active',isThumbs);$('downloadTab').classList.toggle('active',!isFrames&&!isCompress&&!isThumbs);$('framesTab').classList.toggle('active',isFrames);$('compressTab').classList.toggle('active',isCompress);$('thumbnailTab').classList.toggle('active',isThumbs);if(isCompress){loadCompressionCapabilities();if(state.compressionJob&&['queued','running'].includes(state.compressionJob.status))ensureCompressionPolling()}}
+function switchWorkspace(which){const isFrames=which==='frames',isCompress=which==='compress',isThumbs=which==='thumbnails',isConverter=which==='converter';const other=isFrames||isCompress||isThumbs||isConverter;$('downloadWorkspace').style.display=other?'none':'grid';$('frameWorkspace').classList.toggle('active',isFrames);$('compressWorkspace').classList.toggle('active',isCompress);$('thumbnailWorkspace').classList.toggle('active',isThumbs);$('converterWorkspace').classList.toggle('active',isConverter);$('downloadTab').classList.toggle('active',!other);$('framesTab').classList.toggle('active',isFrames);$('compressTab').classList.toggle('active',isCompress);$('thumbnailTab').classList.toggle('active',isThumbs);$('converterTab').classList.toggle('active',isConverter);if(isCompress){loadCompressionCapabilities();if(state.compressionJob&&['queued','running'].includes(state.compressionJob.status))ensureCompressionPolling()}if(isConverter){loadConverterCapabilities();if(state.converterJob&&['queued','running'].includes(state.converterJob.status))ensureConverterPolling()}}
+function converterBytes(n){const v=Number(n)||0;if(v>=1073741824)return (v/1073741824).toFixed(2)+' GB';if(v>=1048576)return (v/1048576).toFixed(1)+' MB';if(v>=1024)return (v/1024).toFixed(1)+' KB';return v+' B'}
+function converterUpdateReady(){const busy=['queued','running'].includes(state.converterJob?.status);$('converterStart').disabled=busy||!state.converterFiles.length||!state.converterOutputDir||!$('converterFormat').value;$('converterPickFiles').disabled=busy;$('converterPickFolder').disabled=busy;$('converterFormat').disabled=busy;$('converterCancel').disabled=!busy}
+function renderConverterFiles(items){const host=$('converterFiles');host.innerHTML='';if(!items?.length){host.innerHTML='<div class="converter-empty">NO FILES SELECTED<br><span>Choose one or more files to build a conversion batch.</span></div>';$('converterFileCount').textContent='0 FILES · UP TO 100';converterUpdateReady();return}
+ $('converterFileCount').textContent=items.length+' FILE'+(items.length===1?'':'S')+' · UP TO 100';
+ items.forEach(item=>{const row=document.createElement('div');row.className='converter-file-row';const info=document.createElement('div');info.style.minWidth='0';const name=document.createElement('div');name.className='converter-file-name';name.textContent=item.name;const meta=document.createElement('div');meta.className='converter-file-meta';meta.textContent=(item.size_text||converterBytes(item.size||item.source_size))+(item.output?' · SAVED: '+item.output:'')+(item.error?' · '+item.error:'');info.append(name,meta);const status=document.createElement('div');status.className='converter-file-status '+(item.status||'');status.textContent=(item.status||'selected').toUpperCase()+(item.detail?' · '+item.detail:'');row.append(info,status);host.append(row)});
+ converterUpdateReady()
+}
+async function loadConverterCapabilities(force=false){if(state.converterCaps&&!force)return; $('converterEngineTag').textContent='CHECKING ENGINES…';$('converterEngineGrid').innerHTML='<div class="converter-empty">Detecting installed conversion engines…</div>';
+ try{const caps=await api('/api/convert/capabilities');state.converterCaps=caps;const select=$('converterFormat');select.innerHTML='<option value="">SELECT OUTPUT FORMAT…</option>';let count=0;(caps.groups||[]).forEach(group=>{const optgroup=document.createElement('optgroup');optgroup.label=group.name+' · '+group.engine;(group.formats||[]).forEach(fmt=>{const opt=document.createElement('option');opt.value=fmt.ext;opt.textContent=fmt.label+' — '+fmt.note;optgroup.append(opt);count++});if(optgroup.children.length)select.append(optgroup)});
+ const engines=Object.entries(caps.engines||{}),available=engines.filter(([,v])=>v.available).length;$('converterEngineTag').textContent=available+' / '+engines.length+' ENGINES READY';
+ const host=$('converterEngineGrid');host.innerHTML='';engines.forEach(([name,engine])=>{const card=document.createElement('div');card.className='converter-engine';const title=document.createElement('strong');title.textContent=name;const status=document.createElement('span');status.textContent=engine.available?'AVAILABLE':'NOT INSTALLED';if(engine.available)status.classList.add('available');const detail=document.createElement('p');detail.textContent=engine.detail||'';card.append(title,status,detail);host.append(card)});
+ if(!count)select.innerHTML='<option value="">NO CONVERSION TARGETS AVAILABLE</option>';converterUpdateReady()
+ }catch(e){$('converterEngineTag').textContent='ENGINE CHECK FAILED';$('converterEngineGrid').textContent=e.message;toast(e.message,true)}}
+async function pickConverterFiles(){try{const result=await api('/api/convert/pick-inputs',{});if(result.paths?.length){state.converterFiles=result.files||[];state.converterJob=null;state.converterNotified=false;renderConverterFiles(state.converterFiles);$('converterProgress').style.display='none';toast(state.converterFiles.length+' file(s) added to conversion deck.')}}catch(e){toast(e.message,true)}}
+async function pickConverterFolder(){try{const result=await api('/api/convert/pick-output',{});if(result.cancelled)return;state.converterOutputDir=result.path;$('converterOutputPath').textContent='OUTPUT · '+result.path;converterUpdateReady()}catch(e){toast(e.message,true)}}
+function stopConverterPolling(){if(state.converterPolling){clearInterval(state.converterPolling);state.converterPolling=null}}
+function ensureConverterPolling(){if(!state.converterPolling)state.converterPolling=setInterval(pollConverter,900)}
+async function pollConverter(){try{const job=await api('/api/convert/state');if(!job||!job.id)return;state.converterJob=job;renderConverterFiles((job.items||[]).map(item=>({name:item.name,size:item.source_size,output:item.output,error:item.error,status:item.status,detail:item.detail})));
+ $('converterProgress').style.display='block';const pct=Number(job.progress)||0;$('converterProgressFill').style.width=Math.max(0,Math.min(100,pct))+'%';$('converterProgressPercent').textContent=Math.round(pct)+'%';$('converterProgressText').textContent=(job.status||'running').toUpperCase()+' · '+(job.detail||'Working…');
+ const summary=(job.items||[]).map(item=>(item.index+'. '+item.name+' — '+(item.status||'queued').toUpperCase()+(item.error?' · '+item.error:'')+(item.output?' · '+item.output:''))).join('\n');$('converterSummary').textContent=summary;
+ const busy=['queued','running'].includes(job.status);$('converterCancel').disabled=!busy;converterUpdateReady();
+ if(!busy){stopConverterPolling();if(!state.converterNotified){state.converterNotified=true;const message=job.completed+' converted · '+job.failed+' failed';toast(message,job.status==='failed'||job.status==='cancelled')}}}catch(e){$('converterProgressText').textContent=e.message;stopConverterPolling()}}
+async function startConverter(){if(!state.converterFiles.length)return toast('Choose files first.',true);if(!state.converterOutputDir)return toast('Choose an output folder first.',true);const target=$('converterFormat').value;if(!target)return toast('Choose an output format.',true);
+ try{$('converterStart').disabled=true;$('converterProgress').style.display='block';$('converterProgressText').textContent='STARTING CONVERSION…';$('converterSummary').textContent='Preparing local conversion queue…';
+ const result=await api('/api/convert/start',{paths:state.converterFiles.map(file=>file.path),output_dir:state.converterOutputDir,target_format:target,options:{quality:Number($('converterQuality').value)||90}});state.converterJob={...result};state.converterNotified=false;ensureConverterPolling();await pollConverter();toast('Conversion batch started.')}catch(e){toast(e.message,true)}finally{converterUpdateReady()}}
+async function cancelConverter(){try{await api('/api/convert/cancel',{});toast('Conversion cancellation requested.')}catch(e){toast(e.message,true)}}
 function frameTime(v){const s=Math.max(0,Number(v)||0),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=(s%60);return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${sec.toFixed(3).padStart(6,'0')}`:`${String(m).padStart(2,'0')}:${sec.toFixed(3).padStart(6,'0')}`}
 function frameSetProgress(pct,detail){$('frameProgress').classList.add('show');$('frameProgressFill').style.width=Math.max(0,Math.min(100,pct))+'%';$('frameProgressPercent').textContent=Math.round(pct)+'%';$('frameProgressText').textContent=detail||'Working…'}
 function frameAnyBusy(){return state.frameBusy||state.frameBatchBusy}
@@ -665,7 +754,7 @@ $('selectAllFrames').addEventListener('click',()=>{if(!state.frameSession)return
 $('clearFrameSelection').addEventListener('click',()=>{state.frameSelected.clear();loadFramePage(state.frameOffset)});
 $('invertFrameSelection').addEventListener('click',()=>{if(!state.frameSession)return;const next=new Set();for(let i=0;i<state.frameSession.frame_count;i++)if(!state.frameSelected.has(i))next.add(i);state.frameSelected=next;loadFramePage(state.frameOffset)});
 $('framePrevPage').addEventListener('click',()=>loadFramePage(Math.max(0,state.frameOffset-state.framePageSize)));$('frameNextPage').addEventListener('click',()=>loadFramePage(state.frameOffset+state.framePageSize));
-$('downloadTab').addEventListener('click',()=>switchWorkspace('download'));$('framesTab').addEventListener('click',()=>switchWorkspace('frames'));$('compressTab').addEventListener('click',()=>switchWorkspace('compress'));$('thumbnailTab').addEventListener('click',()=>switchWorkspace('thumbnails'));
+$('downloadTab').addEventListener('click',()=>switchWorkspace('download'));$('converterPickFiles').addEventListener('click',pickConverterFiles);$('converterPickFolder').addEventListener('click',pickConverterFolder);$('converterStart').addEventListener('click',startConverter);$('converterCancel').addEventListener('click',cancelConverter);$('converterFormat').addEventListener('change',converterUpdateReady);$('converterQuality').addEventListener('input',()=>{$('converterQualityValue').textContent=$('converterQuality').value});$('framesTab').addEventListener('click',()=>switchWorkspace('frames'));$('compressTab').addEventListener('click',()=>switchWorkspace('compress'));$('thumbnailTab').addEventListener('click',()=>switchWorkspace('thumbnails'));$('converterTab').addEventListener('click',()=>switchWorkspace('converter'));
 
 // Event wiring — every visible control has a real action.
 $('addSingle').addEventListener('click',()=>{const u=$('singleUrl').value.trim();if(!u)return toast('Paste a link first.',true);addUrls([u]);$('singleUrl').value=''});
