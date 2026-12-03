@@ -1,0 +1,32 @@
+name: Frex v3.5.0 source files export
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-source:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the published v3.5.0 tag
+        uses: actions/checkout@v4
+        with:
+          ref: v3.5.0
+      - name: Package desktop source files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/Frex-3.5.0/app | Out-Null
+          Copy-Item app/Frex_3_1.py dist/Frex-3.5.0/app/
+          Copy-Item app/Frex_3_1.html dist/Frex-3.5.0/app/
+          Copy-Item app/omni_converter.py dist/Frex-3.5.0/app/
+          Copy-Item requirements.txt dist/Frex-3.5.0/
+          Compress-Archive -Path dist/Frex-3.5.0 -DestinationPath Frex-v3.5.0-Desktop-Source.zip -Force
+      - name: Upload v3.5.0 source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Frex-v3.5.0-Desktop-Source
+          path: Frex-v3.5.0-Desktop-Source.zip
+          if-no-files-found: error
+          retention-days: 30
