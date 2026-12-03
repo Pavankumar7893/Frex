@@ -26,7 +26,7 @@ from typing import Any
 
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".avif", ".bmp", ".tif", ".tiff", ".gif", ".ico", ".jfif", ".jp2", ".j2k", ".pcx", ".ppm", ".pgm", ".pbm", ".sgi", ".heic", ".heif"}
-VIDEO_EXTS = {".mp4", ".m4v", ".mkv", ".mov", ".webm", ".avi", ".mpg", ".mpeg", ".ts", ".mts", ".m2ts", ".flv", ".wmv", ".3gp", ".ogv", ".vob", ".mxf"}
+VIDEO_EXTS = {".mp4", ".m4v", ".mkv", ".mov", ".webm", ".avi", ".gif", ".mpg", ".mpeg", ".ts", ".mts", ".m2ts", ".flv", ".wmv", ".3gp", ".ogv", ".vob", ".mxf"}
 AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".wav", ".flac", ".ogg", ".opus", ".aiff", ".aif", ".wma", ".amr", ".alac", ".caf"}
 DOCUMENT_EXTS = {".pdf", ".doc", ".docx", ".odt", ".rtf", ".txt", ".md", ".markdown", ".html", ".htm", ".epub", ".tex", ".latex", ".rst", ".asciidoc", ".ppt", ".pptx", ".odp", ".xls", ".xlsx", ".ods", ".csv"}
 DATA_EXTS = {".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".xml", ".yaml", ".yml"}
@@ -425,7 +425,10 @@ class OmniConverter:
         if src_ext in DATA_EXTS and target in data_targets:
             self._convert_data(source, output, src_ext, target)
             return
-        if (src_ext == ".xlsx" or target == "xlsx") and self.openpyxl and (src_ext in DATA_EXTS | SPREADSHEET_EXTS):
+        if self.openpyxl and (
+            (src_ext == ".xlsx" and target in {"csv", "json"}) or
+            (target == "xlsx" and src_ext in DATA_EXTS)
+        ):
             self._convert_spreadsheet(source, output, src_ext, target)
             return
         if src_ext == ".pdf" and target in image_targets - {"pdf"} and self.pymupdf:
