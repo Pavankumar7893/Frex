@@ -490,8 +490,11 @@ class OmniConverter:
                         frame = frame.convert("P", palette=Image.Palette.ADAPTIVE)
                     frames.append(frame)
                     durations.append(original.info.get("duration", 100))
+                animation_options = {}
+                if save_format in ("GIF", "WEBP"):
+                    animation_options = {"duration": durations, "loop": original.info.get("loop", 0)}
                 frames[0].save(output, format=save_format, save_all=True, append_images=frames[1:],
-                               duration=durations, loop=original.info.get("loop", 0), **save_options)
+                               **animation_options, **save_options)
             else:
                 image.save(output, format=save_format, **save_options)
 
@@ -617,10 +620,10 @@ class OmniConverter:
         target_ext = "." + target
         if target in ("json", "jsonl", "ndjson"):
             if target == "json":
-                output.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+                output.write_text(json.dumps(data, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
             else:
                 rows = data if isinstance(data, list) else [data]
-                output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+                output.write_text("".join(json.dumps(row, ensure_ascii=False, default=str) + "\n" for row in rows), encoding="utf-8")
         elif target in ("csv", "tsv"):
             rows = self._to_rows(data)
             fields = list(dict.fromkeys(key for row in rows for key in row.keys()))
