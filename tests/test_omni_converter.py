@@ -79,6 +79,23 @@ class OmniConverterTests(unittest.TestCase):
             self.assertEqual(converted.size, (24, 18))
             self.assertEqual(converted.format, "WEBP")
 
+    def test_json_records_to_xlsx_when_openpyxl_is_available(self):
+        if not self.converter.openpyxl:
+            self.skipTest("openpyxl is not installed")
+        source = self.root / "records.json"
+        output = self.root / "records.xlsx"
+        source.write_text(json.dumps([
+            {"name": "Ada", "score": 99},
+            {"name": "Linus", "score": 98},
+        ]), encoding="utf-8")
+        self.converter._convert_spreadsheet(source, output, ".json", "xlsx")
+        import openpyxl
+        workbook = openpyxl.load_workbook(output, read_only=True, data_only=True)
+        rows = list(workbook.active.iter_rows(values_only=True))
+        workbook.close()
+        self.assertEqual(rows[0], ("name", "score"))
+        self.assertEqual(rows[1], ("Ada", 99))
+
     def test_csv_to_xlsx_and_back_when_openpyxl_is_available(self):
         if not self.converter.openpyxl:
             self.skipTest("openpyxl is not installed")
